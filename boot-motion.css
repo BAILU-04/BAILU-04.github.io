@@ -1,4 +1,4 @@
-/* A terminal boot sequence and a shared motion rhythm, implemented for YEMIN OS. */
+/* A terminal boot sequence and a shared motion rhythm, implemented for BAILU OS. */
 .boot-console{padding:0;overflow:hidden;background:var(--window-soft);background-image:none;align-items:stretch;justify-content:stretch;opacity:1;filter:none;transform:none;transition:opacity .68s ease,filter .68s ease,transform .76s cubic-bezier(.2,.7,.2,1)}
 .boot-console-panel{display:flex;flex-direction:column;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;background:var(--window-soft)}
 .boot-console .window-bar{height:43px;flex-shrink:0;font-size:11px}
