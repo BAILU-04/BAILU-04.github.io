@@ -12,4 +12,4 @@
 | mcd-challenge.webp | [麦麦点餐挑战](https://github.com/BAILU-04/mcd-order-challenge/blob/main/docs/images/mobile-question.png) | 手机答题实际界面 |
 | mcd-migrate.svg | [麦麦老样子迁移助手](https://github.com/BAILU-04/mcd-usual-migrate/blob/main/assets/overview.svg) | 跨店比较流程示意，原文件 |
 
-头像及保留的 Glass UI、Pop、Wild Talker 图片来自相应公开项目。第三方素材与上游代码的权利和来源见各项目仓库。
+头像由柴佳丽提供。保留的 Glass UI、Pop、Wild Talker 图片来自相应公开项目。第三方素材与上游代码的权利和来源见各项目仓库。
