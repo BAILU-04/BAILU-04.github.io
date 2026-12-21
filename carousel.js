@@ -92,6 +92,11 @@
       this.resizeObserver = new ResizeObserver(() => this.render());
       this.resizeObserver.observe(grid);
       this.refresh(true);
+      if (isWork && location.hash === '#works') {
+        const slug = new URLSearchParams(location.search).get('project');
+        const selected = slug && this.visible.findIndex(card => card.dataset.slug === slug);
+        if (selected > 0) this.go(selected);
+      }
     }
 
     makeButton(label, content, className) {
