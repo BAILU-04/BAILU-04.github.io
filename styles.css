@@ -71,13 +71,13 @@
 /* Current project identities and original screenshot presentation. */
 .aipm-icon{background:linear-gradient(145deg,#556c5a,#26362c)}
 .finpilot-icon{background:linear-gradient(145deg,#108d76,#005847)}
-.mosslume-icon{background:linear-gradient(145deg,#8b9b5d,#3c563a)}
+.duskbell-icon{background:linear-gradient(145deg,#b64932,#65152a);color:#ffedc4}
 .baiyao-icon{background:linear-gradient(145deg,#9c7185,#503c55)}
 .aipm-visual{background:#191b1f}.finpilot-visual{background:#e4f3ec}
-.mosslume-visual{background:#1b2a1b}
+.duskbell-visual{background:#290d19}
 .baiyao-visual{background:#2d202c}
 .mcd-visual,.mcd-migrate-visual{background:#fff5df}
-.project-grid .project-card .project-image:is(.aipm-visual,.finpilot-visual,.miobot-visual,.mosslume-visual,.baiyao-visual,.mcd-visual,.mcd-migrate-visual) img{object-fit:contain}
+.project-grid .project-card .project-image:is(.aipm-visual,.finpilot-visual,.miobot-visual,.duskbell-visual,.baiyao-visual,.mcd-visual,.mcd-migrate-visual) img{object-fit:contain}
 
 .miobot-icon{background:linear-gradient(145deg,#b19bdb,#7354a4)}
 .mcd-icon{background:linear-gradient(145deg,#c89a49,#936432)}
