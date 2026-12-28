@@ -2,11 +2,18 @@
 
 [打开作品集](https://bailu-04.github.io/) · [GitHub 主页](https://github.com/BAILU-04)
 
-首页展示七个项目、四个工具和六篇设计笔记。先看 [CinePilot](https://bailu-04.github.io/#case-cinepilot) 的字幕改稿、[MioBot](https://bailu-04.github.io/#case-miobot) 的偏好管理和 [Mosslume](https://bailu-04.github.io/#case-mosslume) 的营地协作，也可以直接试玩[暮钟食堂](https://bailu-04.github.io/duskbell-tavern/)。
+作品集收录六个项目、四个工具和六篇[设计笔记](https://bailu-04.github.io/#notes)。首页可切换四个交互案例，打开详情后可以继续刚才的操作，也能切换到实机截图。
 
-首屏的《海岸列车》由四张 AI 静态分镜组成。点击缩略图切换镜头，也可以播放或拖动进度条。选择「编辑字幕」后，输入的文字会同步出现在画面里。按「完成」即可保留本次修改。打开「查看案例」，当前画面会配上相应的改稿建议。点击「试改字幕」可先预览建议文本，取消后会保留原句。字幕只在当前页面生效，支持逐条恢复。这个演示不会发起生成任务或导出视频。实际的 5 秒样片测试见 [CinePilot 验证记录](https://github.com/BAILU-04/CinePilot/blob/main/docs/verification.md)。
+| 案例 | 体验方式 |
+| --- | --- |
+| [CinePilot](https://bailu-04.github.io/#case-cinepilot) | 选择《海岸列车》的一张分镜，试改字幕并单独恢复。对照两段项目原片，检查字幕时间和分镜节奏。 |
+| [MioBot](https://bailu-04.github.io/#case-miobot) | 修改出发时间，授权或撤回共享，观察两位助手的回答。 |
+| [AIPM Workbench](https://bailu-04.github.io/#case-aipm) | 对照民宿访谈原话，在 V1 和 V2 之间切换，分别退回或通过纪要。 |
+| [暮钟食堂](https://bailu-04.github.io/#case-duskbell) | 为两桌客人排单，比对等待时间和示例收益。也可以[在线试玩](https://bailu-04.github.io/duskbell-tavern/)。 |
 
-点击项目截图可阅读案例，CinePilot 支持切换分镜示例、剪辑时间轴和节点画布。切换项目时地址同步更新，点击「复制链接」即可分享当前案例。快捷搜索支持查找作品、工具和笔记正文。
+CinePilot 的两段项目原片可以直接分享。[《午后的窗边》](https://bailu-04.github.io/#case-cinepilot/window)可定位到字幕出现和消失的时间点。[《清晨第一杯》](https://bailu-04.github.io/#case-cinepilot/coffee)可以从四个镜头分别开始播放。字幕编辑只作用于本页的列车分镜练习。
+
+页面中的交互练习使用示例数据，刷新后重置，不调用模型、日历或实际项目。每篇设计笔记都有图解、验证方法和对应的案例入口。快捷搜索可查找项目、工具和笔记正文。
 
 ## 键盘操作
 
@@ -15,7 +22,7 @@
 | 1 至 5 | 前往概览、项目案例、工具箱、设计笔记或联系我 |
 | D | 切换浅色和深色 |
 | / 或 ⌘ K、Ctrl K | 打开快捷搜索 |
-| ↑ ↓、回车 | 在搜索结果中选择并打开 |
+| ↑ ↓、回车 | 在搜索结果中选择并打开。焦点在笔记目录时，用上下键切换笔记 |
 | ← → | 在当前筛选结果或工具中切换预览，聚焦时间轴时切换分镜 |
 | Esc | 关闭预览、搜索、导航菜单或取消改字幕 |
 
