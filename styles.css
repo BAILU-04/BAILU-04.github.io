@@ -395,8 +395,11 @@ h1 { font-size: clamp(54px,5.65vw,81px); letter-spacing: .01em; margin: 19px 0 1
 .chapters,.clip-heading,.cues,.cues button { display:flex; align-items:center }
 .chapters { flex-direction:column; align-items:stretch; gap:2cqi; padding:2.4cqi 3.5cqi 3.4cqi; justify-content:space-evenly; min-height:max(130px,25.3cqi) }
 .clip-heading { justify-content:space-between; line-height:1.3 }
-.clip-heading small,.clip-heading strong { display:block }
-.clip-heading small { color:var(--secondary); font-weight:540; font-size:clamp(11px,2.3cqi,14px) }
+.clip-heading .master,.clip-heading strong { display:block }
+.clip-heading .master { font-weight:540; font-size:clamp(11px,2.3cqi,14px); color:var(--accent); display:inline-flex; align-items:center; gap:3px; min-height:24px }
+.clip-heading .master:hover { text-decoration:underline }
+.player { position:relative }
+.buffering { position:absolute; top:9px; left:9px; color:white; background:#0b1321c9; border-radius:9px; font-size:12px; padding:4px 9px; pointer-events:none }
 .clip-heading strong { font-size:clamp(17px,3.5cqi,22px); margin-top:5px }
 .chapters .case-teaser { position:static; text-shadow:none; color:var(--accent); background:var(--soft); width:max-content; border:0 }
 .chapters .case-teaser:focus-visible { outline-color:var(--accent) }
@@ -434,7 +437,7 @@ h1 { font-size: clamp(54px,5.65vw,81px); letter-spacing: .01em; margin: 19px 0 1
 .media-clock { font:500 11px var(--mono) }
 .media-keys input { flex:1; min-width:0; width:0; height:31px; margin:0; accent-color:#98baff; cursor:pointer }
 .media-error { color:white; padding:5px 10px; font-size:12px; text-decoration:underline }
-#window-film .chapters { padding-block:1.6cqi 2cqi; gap:1.6cqi; min-height:max(112px,18.6cqi) }
+#window-film .chapters { padding-block:1.4cqi 1.7cqi; gap:1.6cqi; min-height:max(112px,18.6cqi) }
 #coffee-film { grid-template-columns:42.5% 1fr }
 #coffee-film .media-clock { display:none }
 #coffee-film .media-keys { gap:1cqi; padding-inline:1cqi }

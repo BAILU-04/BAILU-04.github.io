@@ -477,8 +477,15 @@
     }
     for (const evt of ['play','pause','ended','volumechange']) player.addEventListener(evt,status);
     player.addEventListener('timeupdate',update);
-    player.addEventListener('error', () => { error.hidden = false; });
-    player.addEventListener('click',toggle);
+    const waiting = $('.buffering', playerBox);
+    for (const type of ['waiting', 'seeking', 'play']) player.addEventListener(type, () => {
+      if (player.readyState < 3 && !player.error) waiting.hidden = false;
+    });
+    for (const type of ['playing','canplay','seeked','pause','ended']) player.addEventListener(type, () => {
+      waiting.hidden = true;
+    });
+    player.addEventListener('error', () => { waiting.hidden = true; error.hidden = false; });
+    player.addEventListener('click', () => { if (!player.controls) toggle(); });
     playControl.addEventListener('click',toggle);
     range.addEventListener('input', () => { player.pause(); player.currentTime = Number(range.value); });
     volume.addEventListener('click', () => { player.muted = !player.muted; });
@@ -522,7 +529,7 @@
     for (const player of samples) {
       const on = player.closest('.original-film').id === name + '-film';
       player.closest('.original-film').hidden = !on;
-      if (on && player.preload === 'none') player.preload = 'metadata';
+      if (on && player.preload === 'none') player.preload = 'auto';
       if (on && autoplay) player.play().catch(() => {});
     }
     if (preview.open && preview.dataset.project === 'cinepilot' && location.hash.startsWith('#case-cinepilot'))

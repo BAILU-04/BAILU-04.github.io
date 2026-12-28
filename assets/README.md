@@ -24,5 +24,5 @@
 - [海岸列车](film/coast.webp)是为作品集制作的四张 AI 静态分镜，首镜用于 CinePilot 封面。逐镜文字仅在本页预览。
 - [午后的窗边](film/window.mp4)是 CinePilot 项目原片，1920 × 1080，5 秒，字幕时间和导出过程见[验证记录](https://github.com/BAILU-04/CinePilot/blob/main/docs/verification.md)。
 - [清晨第一杯](film/coffee.mp4)是 CinePilot 项目原片，720 × 1280，20 秒，使用[项目预置分镜和配乐](https://github.com/BAILU-04/CinePilot/tree/main/apps/web/public/studioDemo)。
-- 两段影片保留原始 MP4 文件，播放器封面取自各自的首帧。剪辑台和节点画布仍使用实机截图。
+- 两段影片均保留原始 MP4 文件，播放器封面取自各自的首帧。网页内嵌播放使用等时长的小体积副本，点击「CinePilot 项目原片」可打开未改动的文件。剪辑台和节点画布仍使用实机截图。
 - [三个交互场景](design-cases.webp)使用 ImageGen 为作品集单独制作，分别对应周末看海、民宿访谈和晚市出餐。界面状态在浏览器内模拟。项目案例里的「实机界面」保留真实截图和原图入口。
