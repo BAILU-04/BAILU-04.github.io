@@ -18,3 +18,7 @@
 - [节点画布](https://github.com/BAILU-04/CinePilot/blob/main/docs/images/canvas.png)与剪辑界面都来自 CinePilot。
 - 本站的品牌标记由内嵌矢量路径绘制。
 - [Mosslume 对话界面](https://github.com/BAILU-04/Mosslume/blob/main/docs/media/mosslume-conversation-0.6.2.webp)来自本地原型，示例对白为离线展示。
+
+## 字幕交互演示
+
+`film/` 中的四张 JPG 来自 [CinePilot 的静态分镜](https://github.com/BAILU-04/CinePilot/tree/main/apps/web/public/studioDemo)。原项目用 ImageGen 制作了四张独立的咖啡分镜，用于预置演示，详见[素材说明](https://github.com/BAILU-04/CinePilot/blob/main/apps/web/public/studioDemo/assetNotes.txt)。本站使用网页压缩版本，并单独绘制时间轴、字幕和控制按钮。

@@ -69,6 +69,8 @@
   function filterWorks(group) {
     for (const button of filters) button.setAttribute('aria-pressed', String(button.dataset.filter === group));
     for (const card of works) card.hidden = group !== 'all' && group !== card.dataset.group;
+    $('#more-label').hidden = !works.some(card => !card.hidden && card.classList.contains('extra')) ||
+      !works.some(card => !card.hidden && card.classList.contains('featured'));
     $('#count').textContent = '已显示 ' + works.filter(card => !card.hidden).length + ' 个项目';
     scheduleUpdate();
   }
@@ -81,12 +83,17 @@
     index = (index + step + slides.length) % slides.length;
     const card = slides[index];
     const image = $('img', card);
+    const category = $('.meta', card).cloneNode(true);
+    $('span', category)?.remove();
+    $('small', category)?.remove();
+    $('#case-kind').textContent = category.textContent.trim();
     $('#share-case span').textContent = '复制链接';
-    if (location.hash.startsWith('#case-')) history.replaceState(null, '', '#case-' + card.id);
+    if (location.hash.startsWith('#case-')) history.replaceState(history.state, '', '#case-' + card.id);
     const info = $('template', card);
-    $('#screen').src = image.src;
-    $('#screen').alt = image.alt;
-    $('#original').href = image.src;
+    const isFilm = card.id === 'cinepilot';
+    $('#switcher').hidden = !isFilm;
+    changeShot(image.src, image.alt, isFilm ? 'cinepilot.webp' : '');
+    preview.dataset.project = card.id;
     $('#position').textContent = (index + 1) + ' / ' + slides.length;
     $('#project-name').textContent = $('h3', card).textContent;
     const description = $('#description');
@@ -97,12 +104,17 @@
     if (proof) links.insertBefore(proof, $('.source', links));
     $('#previous').hidden = $('#next').hidden = slides.length < 2;
     preview.scrollTop = 0;
+    $('.detail', preview).scrollTop = 0;
   }
   function openPreview(card) {
+    stop();
+    if (card.hidden) filterWorks('all');
+    const dst = '#case-' + card.id;
+    if (!location.hash.startsWith('#case-')) history.pushState({fromPortfolio:true}, '', dst);
     slides = cards.filter(item => !item.hidden && item.parentElement === card.parentElement);
     index = slides.indexOf(card);
     renderSlide(0);
-    preview.showModal();
+    if (!preview.open) preview.showModal();
     $('.close-dialog', preview).focus({preventScroll: true});
   }
   for (const card of cards) {
@@ -127,18 +139,128 @@
     });
   }
 
-  // Switch between two original CinePilot screens without playing an animation.
-  const frame = $('.frame');
-  const shots = all('[data-shot]');
-  for (const button of shots) {
-    button.addEventListener('click', () => {
-      for (const option of shots) option.setAttribute('aria-pressed', String(option === button));
-      frame.href = 'assets/' + button.dataset.shot;
-      $('img', frame).src = frame.href;
-      $('img', frame).alt = 'CinePilot · ' + button.textContent;
-      frame.setAttribute('aria-label', '查看 CinePilot ' + button.textContent + '原图');
-    });
+  const shots = all('#switcher [data-shot]');
+  function changeShot(src, caption, selection) {
+    $('#screen').src = src;
+    $('#screen').alt = caption;
+    $('#original').href = $('#full-size').href = src;
+    for (const button of shots) button.setAttribute('aria-pressed', String(selection === button.dataset.shot));
   }
+  for (const button of shots) button.addEventListener('click', () => {
+    changeShot('assets/' + button.dataset.shot, 'CinePilot · ' + button.textContent, button.dataset.shot);
+  });
+
+  // The four stills and caption track are local to this page.
+  const film = all('[data-still]');
+  const captions = film.map(shot => shot.dataset.caption);
+  const still = $('#still');
+  const timeline = $('#timeline');
+  const play = $('#play');
+  const form = $('#edit-form');
+  const field = $('#caption-input');
+  const edit = $('#edit');
+  const undo = $('#undo');
+  const end = Number(timeline.max);
+  const length = end / film.length;
+  let frame = -1;
+  let clock = 0;
+  let request = 0;
+  let start;
+  function drawCaption() {
+    $('#subtitle').textContent = captions[frame];
+    const changed = captions[frame] !== film[frame].dataset.caption;
+    undo.hidden = !changed;
+    $('#edit-status').textContent = changed ? '已改字幕，画面保留' : '静态分镜';
+  }
+  function draw(time) {
+    clock = Math.min(end, Math.max(0, time));
+    timeline.value = String(clock);
+    $('#elapsed').textContent = '00:0' + Math.floor(clock / 1000);
+    $('#cursor').style.left = (100 * clock / end) + '%';
+    const i = Math.min(film.length - 1, Math.floor(clock / length));
+    if (i !== frame) {
+      frame = i;
+      const shot = film[i];
+      film.forEach(item => item.classList.toggle('active', item === shot));
+      still.src = 'assets/film/' + shot.dataset.still + '.jpg';
+      still.alt = shot.dataset.alt;
+      still.dataset.shot = shot.dataset.still;
+      timeline.setAttribute('aria-valuetext', '第 ' + (frame + 1) + ' 张，共 4 张。' + still.alt);
+      drawCaption();
+    }
+  }
+  function stop() {
+    cancelAnimationFrame(request);
+    request = 0;
+    $('use', play).setAttribute('href', '#i-play');
+    play.title = clock >= end ? '重新播放分镜' : '播放分镜';
+    play.setAttribute('aria-label', play.title);
+  }
+  function tick(t) {
+    draw(t - start);
+    if (clock < end) request = requestAnimationFrame(tick);
+    else stop();
+  }
+  play.addEventListener('click', () => {
+    if (request) return stop();
+    if (clock >= end) draw(0);
+    start = performance.now() - clock;
+    $('use', play).setAttribute('href', '#i-pause');
+    play.title = '暂停分镜';
+    play.setAttribute('aria-label', play.title);
+    request = requestAnimationFrame(tick);
+  });
+  timeline.addEventListener('pointerdown', stop);
+  timeline.addEventListener('input', () => { draw(+timeline.value); stop(); });
+  timeline.addEventListener('keydown', e => {
+    if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const next = frame + (['ArrowRight','ArrowUp'].includes(e.key) ? 1 : -1);
+    draw(Math.min(film.length - 1, next) * length);
+    stop();
+  });
+  edit.addEventListener('click', () => {
+    stop();
+    field.setCustomValidity('');
+    field.value = captions[frame];
+    form.hidden = false;
+    $('#subtitle').hidden = true;
+    for (const control of [play,timeline,edit,undo]) control.disabled = true;
+    $('#edit-status').textContent = '仅在本页预览';
+    field.focus();
+    field.select();
+  });
+  function endEdit(save) {
+    if (save) captions[frame] = field.value.trim();
+    form.hidden = true;
+    $('#subtitle').hidden = false;
+    for (const control of [play,timeline,edit,undo]) control.disabled = false;
+    drawCaption();
+    edit.focus({preventScroll:true});
+  }
+  field.addEventListener('input', () => field.setCustomValidity(''));
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!field.value.trim()) {
+      field.setCustomValidity('请输入字幕，或取消本次修改。');
+      field.reportValidity();
+      return;
+    }
+    endEdit(true);
+  });
+  $('#cancel').addEventListener('click', () => endEdit(false));
+  undo.addEventListener('click', () => {
+    captions[frame] = film[frame].dataset.caption;
+    drawCaption();
+    edit.focus({preventScroll:true});
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  $('.case-teaser').addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openPreview($('#cinepilot'));
+  });
+  draw(0);
 
   // Build the search index from the same cards and navigation labels.
   const entries = anchors.map((link, i) => ({
@@ -155,6 +277,16 @@
       openPreview(card);
     }
   })));
+  all('.record').forEach(record => entries.push({
+    name: $('summary span:nth-child(3)', record).textContent,
+    type: '设计笔记',
+    keywords: record.textContent,
+    run() {
+      record.open = true;
+      $('summary', record).focus({preventScroll:true});
+      record.scrollIntoView({block: 'start'});
+    }
+  }));
   let options = [];
   let active = 0;
   function highlight(i) {
@@ -191,6 +323,7 @@
   }
   function launch() {
     showMenu(false);
+    stop();
     query.value = '';
     palette.showModal();
     query.focus();
@@ -213,12 +346,19 @@
   });
   document.addEventListener('keydown', event => {
     if (event.isComposing || event.defaultPrevented || event.altKey) return;
+    if (!form.hidden && event.key === 'Escape' && !preview.open && !palette.open) {
+      event.preventDefault();
+      endEdit(false);
+      return;
+    }
+    if (event.target.matches('input:not([type=range]),textarea,[contenteditable]')) return;
     if (event.key === 'Escape' && nav.classList.contains('shown')) {
       showMenu(false);
       menu.focus();
       return;
     }
     if (preview.open) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
       if (event.key === 'ArrowLeft') renderSlide(-1);
       if (event.key === 'ArrowRight') renderSlide(1);
       return;
@@ -258,12 +398,18 @@
     link.hash = 'case-' + slides[index].id;
     return link.href;
   }, '复制当前项目链接');
+  document.addEventListener('toggle', e => {
+    if (e.target.matches('.record')) scheduleUpdate();
+  }, true);
   root.classList.add('ready');
   updateSection();
 
   // A project link from the GitHub profile opens the relevant case directly.
   function showLinkedCase() {
-    if (!location.hash.startsWith('#case-')) return;
+    if (!location.hash.startsWith('#case-')) {
+      if (preview.open) preview.close();
+      return;
+    }
     const chosen = cards.find(item => '#case-' + item.id === location.hash);
     if (!chosen) return;
     if (chosen.hidden) filterWorks('all');
@@ -272,9 +418,11 @@
     openPreview(chosen);
   }
   preview.addEventListener('close', () => {
-    if (location.hash.startsWith('#case-')) {
+    if (!preview.open && location.hash.startsWith('#case-')) {
+      if (history.state?.fromPortfolio) return history.back();
       const parent = slides[index]?.classList.contains('tool') ? '#tools' : '#works';
       history.replaceState(null, '', parent);
+      slides[index]?.scrollIntoView({block: 'center', behavior: 'instant'});
     }
   });
   addEventListener('hashchange', showLinkedCase);
