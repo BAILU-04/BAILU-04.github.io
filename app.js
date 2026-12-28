@@ -18,6 +18,7 @@
 
   function setTheme(dark) {
     root.dataset.theme = dark ? 'dark' : 'light';
+    $('meta[name="theme-color"]').content = dark ? '#0e1522' : '#ffffff';
     theme.title = dark ? '切换到浅色 (D)' : '切换到深色 (D)';
     theme.setAttribute('aria-label', theme.title);
   }
@@ -80,6 +81,8 @@
     index = (index + step + slides.length) % slides.length;
     const card = slides[index];
     const image = $('img', card);
+    $('#share-case span').textContent = '复制链接';
+    if (location.hash.startsWith('#case-')) history.replaceState(null, '', '#case-' + card.id);
     const info = $('template', card);
     $('#screen').src = image.src;
     $('#screen').alt = image.alt;
@@ -233,34 +236,46 @@
     } else if (/^[1-5]$/.test(event.key)) anchors[Number(event.key) - 1].click();
     else if (event.key.toLowerCase() === 'd') theme.click();
   });
-  const copy = $('#copy');
-  let reset;
-  copy.addEventListener('click', async () => {
-    const url = $('.controls a').href;
-    try {
-      await navigator.clipboard.writeText(url);
-      $('span', copy).textContent = '已复制链接';
-      clearTimeout(reset);
-      reset = setTimeout(() => { $('span', copy).textContent = '复制主页链接'; }, 2400);
-    } catch {
-      window.prompt('复制 GitHub 主页链接', url);
-    }
-  });
+  function copyLink(button, getURL, fallbackLabel) {
+    const label = $('span', button);
+    const promptText = label.textContent;
+    let reset;
+    button.addEventListener('click', async () => {
+      const url = getURL();
+      try {
+        await navigator.clipboard.writeText(url);
+        label.textContent = '已复制';
+        clearTimeout(reset);
+        reset = setTimeout(() => { label.textContent = promptText; }, 2200);
+      } catch {
+        window.prompt(fallbackLabel, url);
+      }
+    });
+  }
+  copyLink($('#copy'), () => $('.controls a').href, '复制 GitHub 主页链接');
+  copyLink($('#share-case'), () => {
+    const link = new URL(location.pathname, location.origin);
+    link.hash = 'case-' + slides[index].id;
+    return link.href;
+  }, '复制当前项目链接');
   root.classList.add('ready');
   updateSection();
 
   // A project link from the GitHub profile opens the relevant case directly.
   function showLinkedCase() {
     if (!location.hash.startsWith('#case-')) return;
-    const chosen = works.find(item => '#case-' + item.id === location.hash);
+    const chosen = cards.find(item => '#case-' + item.id === location.hash);
     if (!chosen) return;
     if (chosen.hidden) filterWorks('all');
-    $('.study', chosen).focus({preventScroll: true});
+    ($('.study', chosen) || $('.stage', chosen)).focus({preventScroll: true});
     chosen.scrollIntoView({block: 'center', behavior: 'instant'});
     openPreview(chosen);
   }
   preview.addEventListener('close', () => {
-    if (location.hash.startsWith('#case-')) history.replaceState(null, '', '#works');
+    if (location.hash.startsWith('#case-')) {
+      const parent = slides[index]?.classList.contains('tool') ? '#tools' : '#works';
+      history.replaceState(null, '', parent);
+    }
   });
   addEventListener('hashchange', showLinkedCase);
   showLinkedCase();

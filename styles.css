@@ -4,7 +4,7 @@
   --ink: #111a2c;
   --secondary: #505e72;
   --line: #dbe1eb;
-  --accent: #1c52c3;
+  --accent: #1957ce;
   --soft: #eaf0ff;
   --raised: #f4f6fa;
   --offset: 91px;
@@ -48,12 +48,11 @@ svg, img { display: block }
 header {
   position: sticky;
   inset: 0 0 auto;
-  background: #0a1222;
-  color: #f7f9ff;
-  border-bottom: 1px solid #ffffff20;
+  background: var(--page);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
   z-index: 5;
 }
-header :focus-visible, .opening :focus-visible { outline-color: #aac8ff }
 .topbar { height: 70px; display: flex; align-items: center; justify-content: space-between }
 .brand, .controls, nav, .command, .actions, .links, .button, .icon-btn, .text-link, .filters, .dialog-head, .console, #palette-title {
   display: flex;
@@ -62,9 +61,9 @@ header :focus-visible, .opening :focus-visible { outline-color: #aac8ff }
 .brand { font-size: 20px; letter-spacing: .045em; font-weight: 720; gap: 7px }
 .brand img { margin-left: -2px }
 nav { height: 100%; gap: clamp(24px, 3.3vw, 47px) }
-nav a { display: grid; align-items: center; height: 100%; position: relative; font-size: 14px; color: #b8c4d8; font-weight: 500 }
-nav a:hover, nav a[aria-current] { color: #fff }
-nav a[aria-current]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: #84aaff }
+nav a { display: grid; align-items: center; height: 100%; position: relative; font-size: 14px; color: var(--secondary); font-weight: 500 }
+nav a:hover, nav a[aria-current] { color: var(--accent) }
+nav a[aria-current]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--accent) }
 .controls { gap: 6px }
 .icon-btn, .command {
   width: 42px;
@@ -74,27 +73,27 @@ nav a[aria-current]::after { content: ""; position: absolute; inset: auto 0 -1px
   justify-content: center;
   transition: background .18s, color .18s;
 }
-.command { width: auto; height: 32px; padding: 0 10px; border: 1px solid #ffffff35; gap: 10px }
+.command { width: auto; height: 32px; padding: 0 10px; border: 1px solid var(--line); gap: 10px }
 .command .icon { width: 16px }
-.command kbd { font: 500 13px var(--mono); color: #c6d1e3 }
+.command kbd { font: 500 13px var(--mono); color: var(--secondary) }
 .gh { width: auto; padding: 0 5px; gap: 8px; font-size: 15px; font-weight: 560 }
 .gh .icon { width: 20px; height: 20px }
 .icon-btn:hover { background: var(--soft); color: var(--accent) }
-header .icon-btn:hover, .command:hover { background: #ffffff17; color: white }
+.command:hover { background: var(--soft); color: var(--accent) }
 
 /* The two screens are real, individually viewable project captures. */
-.opening { background: #0a1222 url(assets/field.svg) center/100% 100% no-repeat; color: #f7faff }
-.hero { display: grid; grid-template-columns: 43% 50%; align-items: center; justify-content: space-between; padding-block: clamp(46px,4.9vw,76px) clamp(32px,3.5vw,57px) }
+.hero { display: grid; grid-template-columns: 43% 50%; align-items: center; justify-content: space-between; padding-block: clamp(38px,4.2vw,64px) clamp(25px,2.8vw,42px); border-bottom: 1px solid var(--line) }
 .intro { padding-bottom: 25px }
 .eyebrow { color: var(--accent); font: 600 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .15em; display: flex; align-items: center; gap: 13px }
 .eyebrow::before { content: ""; width: 28px; height: 2px; background: currentColor }
-.intro .eyebrow { color: #9cbfff; font-weight: 550; font-size: 13px }
+.intro .eyebrow { color: var(--accent); font-weight: 600; font-size: 13px }
 h1, h2, h3 { line-height: 1.26; letter-spacing: -.026em; text-wrap: balance }
 h1 { font-size: clamp(52px,5.5vw,76px); font-weight: 670; letter-spacing: .015em; margin: 23px 0 14px; line-height: 1.14 }
-h1 span { color: #a8b6d1; margin-left: 4px; font-size: .47em; letter-spacing: .045em; font-weight: 440 }
-.subtitle { font-size: clamp(21px,2vw,28px); font-weight: 550; letter-spacing: .01em }
-.subtitle span { display: inline-block; padding-right: 14px; margin-right: 15px; border-right: 1px solid #8ca9c899; color: #a9c3e4; font-size: .65em; line-height: 1.2; font-weight: 500; vertical-align: .12em }
-.intro-copy { color: #b9c7df; line-height: 1.85; margin: 16px 0 30px; max-width: 28em; font-size: clamp(15px,1.22vw,17px); text-wrap: pretty }
+h1 span { color: var(--accent); margin-left: 4px; font-size: .47em; letter-spacing: .035em; font-weight: 550 }
+.subtitle { display: flex; align-items: center; gap: 18px; font-size: clamp(21px,2vw,28px); font-weight: 550; letter-spacing: .01em }
+.subtitle span { display: inline-flex; align-items: center; gap: 5px; padding-left: 17px; border-left: 1px solid var(--line); color: var(--secondary); font-size: max(.65em,15px); line-height: 1.25; font-weight: 500 }
+.subtitle .icon { width: 1.05em; height: 1.05em }
+.intro-copy { color: var(--secondary); line-height: 1.85; margin: 16px 0 30px; max-width: 28em; font-size: clamp(15px,1.22vw,17px); text-wrap: pretty }
 .actions { flex-wrap: wrap; gap: 14px }
 .button {
   padding-inline: 20px;
@@ -109,24 +108,23 @@ h1 span { color: #a8b6d1; margin-left: 4px; font-size: .47em; letter-spacing: .0
   transition: background .18s, transform .18s;
 }
 .solid { color: var(--page); background: var(--ink); border-color: transparent }
-.intro .solid { background: #f6f9ff; color: #0e1a36 }
-.intro .outline { background: #ffffff05; border-color: #91a5ca70 }
+.intro .solid { background: var(--accent); color: var(--page) }
 .button:hover { transform: translateY(-2px) }
-.intro .solid:hover { background: #dce9ff }
-.intro .outline:hover { background: #ffffff1c }
+.intro .solid:hover { box-shadow: 0 5px 15px #1651bf21 }
+.outline:hover { background: var(--soft); color: var(--accent) }
 .button:active { transform: translateY(0) }
 .spotlight { margin: 0; min-width: 0 }
-.frame { display: block; position: relative; border-radius: 12px; padding: 5px; background: #e7f0ff26; border: 1px solid #ffffff40; box-shadow: 0 16px 52px #03081354; cursor: zoom-in }
+.frame { display: block; position: relative; border-radius: 12px; padding: 5px; background: var(--raised); border: 1px solid var(--line); box-shadow: 0 9px 26px #14234313, 0 2px 4px #1423430a; cursor: zoom-in }
 .frame img { display: block; width: 100%; height: auto; border-radius: 7px; background: #111419 }
 figcaption, figcaption a, .switcher { display: flex; align-items: center }
-figcaption { position: relative; padding: 10px 1px 0; justify-content: space-between; gap: 10px }
+figcaption { position: relative; padding: 13px 1px 0; justify-content: space-between; gap: 10px }
 figcaption a { font-size: 15px; font-weight: 600; gap: 6px }
 figcaption .icon { width: 15px; height: 15px }
 .switcher { gap: 19px }
-.switcher button { position: relative; color: #cbd7ef; min-height: 40px; font-size: 14px }
-.switcher button:hover, .switcher [aria-pressed=true] { color: #fff }
-.switcher [aria-pressed=true]::after { content: ""; height: 2px; position: absolute; inset: auto 0 0; background: #a7c6ff }
-.block { padding-top: clamp(48px, 4.3vw, 71px) }
+.switcher button { position: relative; color: var(--secondary); min-height: 40px; font-size: 14px }
+.switcher button:hover, .switcher [aria-pressed=true], figcaption a:hover { color: var(--accent) }
+.switcher [aria-pressed=true]::after { content: ""; height: 2px; position: absolute; inset: auto 0 0; background: var(--accent) }
+.block { padding-top: clamp(32px, 3.3vw, 50px) }
 .block + .block { padding-top: clamp(64px, 6vw, 94px) }
 .heading, footer, #contact, .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 20px }
 .heading { margin: 0 0 24px; align-items: end }
@@ -146,7 +144,7 @@ h2 { font-size: clamp(28px, 2.6vw, 34px); font-weight: 670; margin-top: 8px }
   transition: border-color .2s, box-shadow .2s;
 }
 .card[hidden] { display: none }
-.card:hover { border-color: #849ec480; box-shadow: var(--shadow) }
+.card:hover { border-color: #849ec499; box-shadow: 0 9px 28px #192f550f }
 .body { display: flex; flex-direction: column; flex: 1; padding: clamp(21px,2.3vw,30px) clamp(21px,2.3vw,30px) 18px }
 .meta { display: flex; align-items: center; color: var(--secondary); gap: 12px; font-size: 13px; font-weight: 530 }
 .meta span { font: 640 13px var(--mono); color: var(--accent); display: flex; align-items: center; gap: 12px }
@@ -240,6 +238,8 @@ dialog::backdrop { background: #1914289e }
 dialog[open] { animation: open .16s ease-out }
 @keyframes open { from { transform: translateY(7px); opacity: .35 } }
 .dialog-head { padding: 8px 16px 8px 24px; position: sticky; top: 0; z-index: 1; background: var(--surface) }
+.case-head { display: flex; align-items: center; gap: 17px }
+#share-case { color: var(--accent); font-size: 13px }
 #position { font: 600 14px var(--mono); color: var(--secondary) }
 #original { display: grid; place-items: center; background: var(--raised); cursor: zoom-in; padding: 16px }
 #screen { max-width: 100%; max-height: 39vh; max-height: 39dvh; border-radius: 8px; box-shadow: var(--shadow) }
@@ -279,7 +279,7 @@ dialog[open] { animation: open .16s ease-out }
   .command .icon { width: 20px }
   .hero { grid-template-columns: 45% 51% }
   .intro { padding-bottom: 14px }
-  .intro-copy br { display: none }
+  .intro-copy { text-wrap: balance }
   .intro-copy { max-width: 24em; line-height: 1.75; margin: 14px 0 24px }
   .button { padding-inline: 16px; gap: 9px }
   .actions { gap: 10px }
@@ -315,18 +315,17 @@ dialog[open] { animation: open .16s ease-out }
   .topbar { height: 60px }
   .brand { font-size: 17px; gap: 5px }
   .brand img { width: 30px; height: 30px }
-  nav { position: absolute; top: 100%; left: 0; right: 0; height: 50px; background: #0a1222; border-top: 1px solid #ffffff18; justify-content: space-evenly; gap: 0 }
+  nav { position: absolute; top: 100%; left: 0; right: 0; height: 50px; background: var(--page); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); justify-content: space-evenly; gap: 0 }
   nav a { font-size: 14px; padding-inline: 4px }
   .ready #menu { display: flex }
   .ready nav:not(.shown) { display: none }
   :root:not(.ready) { --offset: 115px }
   :root:not(.ready) header { margin-bottom: 50px }
   .hero { grid-template-columns: 1fr; padding: 38px 0 21px; gap: 30px }
-  .opening { background-position: center bottom; background-size: 145% 70% }
   .intro { padding-bottom: 0 }
   .intro h1 { font-size: clamp(44px,10.5vw,53px); margin: 17px 0 12px }
   .intro h1 span { vertical-align: 2px }
-  .subtitle { font-size: 21px }
+  .subtitle { display: flex; align-items: center; gap: 18px; font-size: 21px }
   .intro-copy { margin: 11px 0 20px; max-width: 31em; font-size: 15px }
   .button { font-size: 14px; height: 45px; padding: 0 16px; gap: 9px }
   .frame { padding: 3px; border-radius: 9px }
@@ -352,7 +351,9 @@ dialog[open] { animation: open .16s ease-out }
   footer { flex-wrap: wrap; gap: 5px; padding: 20px 0 24px }
   footer button { order: 3; flex-basis: 100% }
   .detail { padding: 16px 18px 11px }
-  .dialog-head { padding: 6px 9px 6px 18px }
+  .dialog-head { padding: 6px 9px 6px 18px; gap: 6px }
+  .case-head { gap: 10px }
+  #position { font-size: 12px }
   #original { padding: 10px }
   #screen { max-height: 31dvh }
   .detail h2 { font-size: 22px }
