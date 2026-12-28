@@ -495,7 +495,7 @@
     ],
     mosslume: [
       {tab:0,src:'camp-panel',title:'营地事务 · 安排工作',box:[23.5,18,25,17],next:1,action:'查看交付记录',
-       hint:'点选高亮区域，查看搬运和制作两种指令。',
+       hint:'点「放大细节」查看搬运和制作两种指令。',
        detail:'0.6.2 营地事务面板。玩家指定负责的伙伴、来源箱和目标箱，制作时还要选择工作台。'},
       {tab:1,src:'camp-receipt',title:'工单 · 核对送达数量',box:[49.5,23.5,24,16],next:2,action:'回到营地',
        hint:'查看右侧已交付数量。这里记录的是前一单搬运的 20 份面粉。',
@@ -692,7 +692,7 @@
       recall.textContent='上一次聊天，你让我叫你「阿晴」。';
     }
     function namesGuide() {
-      const saved = records.length>1;
+      const saved = records.length>1 && nameField.value.trim()===caseTools.preferredName(records[0].memory.content);
       step(saved?2:1,saved?'.ask-name':'.save-name');
       guide(saved?'点「新对话」核对称呼。':'改一个称呼，再点「保存称呼」。','只在本页使用示例昵称。助手按时间和归属筛选当前称呼，旧记录仍可管理。');
     }
@@ -711,9 +711,10 @@
     });
     askName.addEventListener('click',()=>{
       const [record]=caseTools.activePreferences(records,'daily');
+      const pendingName=nameField.value.trim()!==caseTools.preferredName(record.memory.content);
       recall.textContent='新对话 · '+caseTools.preferredName(record.memory.content)+'，今天想一起做什么？';
-      step(0,'.save-name');
-      guide('已按最近一次设置称呼你。','练习只保留本次页面的状态。可以再次更正，或切回「聊天」体验一次性提醒。');
+      step(pendingName?1:0,'.save-name');
+      guide(pendingName?'仍用上次称呼。点「保存称呼」才会更新。':'已按最近一次设置称呼你。','练习只保留本次页面的状态。可以再次更正，或切回「聊天」体验一次性提醒。');
     });
     nameField.addEventListener('input',()=>{ step(1,'.save-name');guide('点「保存称呼」确认更改。','输入中的内容不参与回忆，保存后才会生效。'); });
     function switchTab(page) {
@@ -922,7 +923,7 @@
     const checks = all('[type=checkbox]',box);
     const field = $('textarea',box);
     const action = name => $('[data-pm='+name+']',box);
-    let policy, drafts, approved, previous;
+    let policy, drafts, approved, previous, comparison;
     function show(step) {
       decision.hidden=step!==0;
       review.hidden=step!==1;
@@ -943,7 +944,7 @@
       if (!key) guide('先选一条规则，看看第二条待办会去哪。','原话里有两件事，但只有一条写了负责人和截止日。先明确怎么处理缺失信息，再验收需求文档。');
       else guide(key==='flag'?'两条都保留。核对预览后，点「验收当前阶段」。':'暂存了第二条。核对后，点「验收当前阶段」。',options[key].rule);
     }
-    function reset() { previous=null; drafts = {}; show(0);choose(null); }
+    function reset() { previous=comparison=null; drafts = {}; show(0);choose(null); }
     for (const b of choices) b.addEventListener('click',()=>choose(b.dataset.policy));
     action('report').addEventListener('click',()=>{
       if (!policy) {
@@ -1002,6 +1003,7 @@
           }
         }
       }
+      comparison=previous;
       previous=approved;
       $('.pm-result',box).textContent=approved.rule;
       $('.pm-criteria',box).textContent=approved.criteria;
@@ -1013,7 +1015,13 @@
     action('download').addEventListener('click',()=>{
       if (!approved) return;
       const doc = ['# 访谈纪要助手 · PRD V'+approved.revision,'作品集本地练习 · 已确认需求，下一阶段为技术适配。','## 目标','帮助访谈人员把原话整理成有负责人和截止日的待办。','## 输入示例',$('.pm-quote',box).textContent,'## 处理规则',approved.rule,'## 待办预览','- 交新版原型 · 小林 · 周五',policy==='hold'?'- 待确认区 · 修改登录页文案':'- 修改登录页文案 · 待确认 · 待确认','## 验收标准',approved.criteria.split(/\r?\n/).map(line=>'    '+line).join('\n')].join('\n\n');
-      const file = URL.createObjectURL(new Blob([doc+'\n'],{type:'text/markdown;charset=utf-8'}));
+      const revisionNote=comparison?[
+        '## 与 V'+comparison.revision+' 相比',
+        approved.ruleChanged?'上一版处理规则\n\n'+comparison.rule:'处理规则未变。',
+        approved.criteria===comparison.criteria?'验收标准未变。':'上一版验收标准\n\n'+comparison.criteria.split(/\r?\n/).map(line=>'    '+line).join('\n')
+      ].join('\n\n'):'';
+      const exportDoc=revisionNote?doc+'\n\n'+revisionNote:doc;
+      const file = URL.createObjectURL(new Blob([exportDoc+'\n'],{type:'text/markdown;charset=utf-8'}));
       const anchor = document.createElement('a');
       anchor.href = file;
       anchor.download = '访谈纪要助手-PRD-V'+approved.revision+'.md';
