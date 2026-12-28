@@ -17,3 +17,4 @@
 - [六阶段开发界面](https://github.com/BAILU-04/AIPM-Workbench/blob/main/docs/assets/development-project.png)用于 AIPM Workbench 的案例预览。
 - [节点画布](https://github.com/BAILU-04/CinePilot/blob/main/docs/images/canvas.png)与剪辑界面都来自 CinePilot。
 - 本站的品牌标记和线条背景由内嵌矢量路径绘制。
+- [Mosslume 对话界面](https://github.com/BAILU-04/Mosslume/blob/main/docs/media/mosslume-conversation-0.6.2.webp)来自本地原型，示例对白为离线展示。

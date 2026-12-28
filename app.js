@@ -248,4 +248,20 @@
   });
   root.classList.add('ready');
   updateSection();
+
+  // A project link from the GitHub profile opens the relevant case directly.
+  function showLinkedCase() {
+    if (!location.hash.startsWith('#case-')) return;
+    const chosen = works.find(item => '#case-' + item.id === location.hash);
+    if (!chosen) return;
+    if (chosen.hidden) filterWorks('all');
+    $('.study', chosen).focus({preventScroll: true});
+    chosen.scrollIntoView({block: 'center', behavior: 'instant'});
+    openPreview(chosen);
+  }
+  preview.addEventListener('close', () => {
+    if (location.hash.startsWith('#case-')) history.replaceState(null, '', '#works');
+  });
+  addEventListener('hashchange', showLinkedCase);
+  showLinkedCase();
 })();
