@@ -22,9 +22,13 @@
       }
     } catch {}
   </script>
-  <link rel="preload" as="image" type="image/webp" href="assets/film/morning.webp" fetchpriority="high">
-  <link rel="stylesheet" href="styles.css?v=folio6">
-  <script src="app.js?v=folio6" defer></script>
+  <link rel="preload" as="image" type="image/webp" href="assets/film/coast.webp" fetchpriority="high">
+  <link rel="stylesheet" href="styles.css?v=coast1">
+  <!-- Small embedded WebP previews keep the storyboard visible on a slow connection. -->
+  <style>
+    .studio, #preview { --poster: url(data:image/webp;base64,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); }
+  </style>
+  <script src="app.js?v=coast1" defer></script>
 </head>
 <body>
   <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -55,7 +59,10 @@
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.5"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 0 1 15 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
-    <symbol id="i-film" viewBox="0 0 24 24"><path d="M3 8h18v11q0 2-2 2H5q-2 0-2-2V8ZM3 8l-.5-3L20 2l.5 3-17.5 3M8 4l3 2M14 3l3 2M3 12h18M8 8l-3 4M15 8l-3 4M21 8l-3 4"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10"/><path d="M14 8.54H2.8M16 12l-5.6-9.8M14 15.46l5.7-9.8M10 15.46h11.3M8 12l5.6 9.8M10 8.54l-5.7 9.8"/>
+    </symbol>
+    <symbol id="i-tick" viewBox="0 0 24 24"><path d="m5 12 5 5L20 6"/></symbol>
   </defs></svg>
   <a class="skip" href="#works">跳到项目案例</a>
   <header>
@@ -94,38 +101,47 @@
             <a href="#notes" class="button outline">设计笔记<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
-        <figure class="studio" aria-label="CinePilot 字幕交互演示">
+        <div class="studio" role="figure" aria-label="CinePilot · 海岸列车 AI 分镜演示">
           <div class="viewer">
-            <img id="still" src="assets/film/morning.webp" alt="清晨的咖啡杯和手冲壶" fetchpriority="high" width="941" height="1672">
-            <div class="studio-title"><span><svg class="icon film" aria-hidden="true"><use href="#i-film"/></svg>CinePilot</span>字幕交互演示</div>
-            <a class="case-teaser enhanced" href="#case-cinepilot" aria-label="查看案例 · CinePilot 字幕设计" aria-haspopup="dialog">查看案例<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a>
-            <p id="subtitle">清晨，从一杯咖啡开始。</p>
+            <div class="still current" data-scene="station" role="img" aria-label="夕阳下，蓝绿色列车驶入海边车站"></div>
+            <div class="studio-title"><span><svg class="icon film" aria-hidden="true"><use href="#i-film"/></svg>CinePilot</span>海岸列车</div>
+            <a class="case-teaser enhanced" href="#case-cinepilot" aria-label="查看案例 · 海岸列车字幕设计" aria-haspopup="dialog">查看案例<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a>
+            <p id="subtitle">我赶上了海边的末班车。</p>
+          </div>
+          <div class="console-area enhanced">
+            <div class="edit-bar">
+              <button id="play" aria-label="播放分镜" title="播放分镜"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></button>
+              <span id="elapsed" aria-hidden="true">00:00</span>
+              <div class="track">
+                <div class="rail"><span id="cursor"></span></div>
+                <input type="range" min="0" max="8000" step="10" value="0" id="timeline" aria-label="拖动时间轴预览四张静态分镜" aria-valuetext="第 1 张，共 4 张">
+              </div>
+              <span class="duration" aria-hidden="true">00:08</span>
+              <button id="undo" title="恢复这条字幕" aria-label="恢复这条字幕" hidden><svg class="icon restart" aria-hidden="true"><use href="#i-restart"/></svg></button>
+              <button id="edit"><svg class="icon pencil" aria-hidden="true"><use href="#i-pencil"/></svg>编辑字幕</button>
+            </div>
+            <div class="strips" role="group" aria-label="选择分镜">
+              <button type="button" data-still="station" data-line="还好，赶上了。" data-note="第一镜已经拍到了海边和列车。把旁白缩短为「还好，赶上了」，画面交代地点，文字只留下赶车后的那口气。" data-scene="station" data-caption="我赶上了海边的末班车。" data-alt="夕阳下，蓝绿色列车驶入海边车站" aria-label="分镜 1 · 进站" aria-pressed="true"><span>01 <b>进站</b></span><i aria-hidden="true"></i></button>
+              <button type="button" data-still="seat" data-line="还是上次那个座位。" data-note="第二镜里，靠窗的座位上放着旅行包。如果把旁白改成「还是上次那个座位」，观众能听出这趟旅程对乘客来说很熟悉。" data-scene="seat" data-caption="我把包放在靠窗的座位上。" data-alt="车门敞开，靠窗的座位上放着一只旅行包" aria-label="分镜 2 · 上车" aria-pressed="false"><span>02 <b>上车</b></span><i aria-hidden="true"></i></button>
+              <button type="button" data-still="sail" data-line="窗外的白帆渐渐远了。" data-note="第三镜里，窗外有一艘帆船。把「一艘帆船陪我走了两站」换成「窗外的白帆渐渐远了」，试试同一幅画面配上两种语气的效果。" data-scene="sail" data-caption="一艘帆船陪我走了两站。" data-alt="从车厢望出去，一艘白帆船正穿过海湾" aria-label="分镜 3 · 沿途" aria-pressed="false"><span>03 <b>沿途</b></span><i aria-hidden="true"></i></button>
+              <button type="button" data-still="dusk" data-line="有人在下一站等我。" data-note="第四镜是列车远景。把结尾从「拐过这道弯，就到家了」改成「有人在下一站等我」，只换一句话，就能给这趟旅程留一点悬念。" data-scene="dusk" data-caption="拐过这道弯，就到家了。" data-alt="暮色里，列车沿海岸线驶向远处" aria-label="分镜 4 · 归途" aria-pressed="false"><span>04 <b>归途</b></span><i aria-hidden="true"></i></button>
+            </div>
             <form id="edit-form" hidden>
-              <label class="sr-only" for="caption-input">编辑当前分镜的字幕，最多 24 个字</label>
-              <input type="text" id="caption-input" maxlength="24" autocomplete="off" required>
-              <button type="submit">完成</button>
-              <button type="button" aria-label="取消修改" id="cancel"><svg class="icon close" aria-hidden="true"><use href="#i-close"/></svg></button>
+              <label for="caption-input" class="sr-only">编辑当前分镜的字幕，最多 24 个字</label>
+              <div class="input-shell">
+                <input type="text" id="caption-input" maxlength="24" autocomplete="off" placeholder="输入字幕，在画面上预览" required>
+                <span id="caption-count" aria-hidden="true"></span>
+              </div>
+              <div class="edit-actions">
+                <span id="editing-shot"></span>
+                <button type="button" id="cancel" aria-label="取消修改">取消</button>
+                <button type="submit"><svg class="icon tick" aria-hidden="true"><use href="#i-tick"/></svg>完成</button>
+              </div>
             </form>
           </div>
-          <div class="edit-bar enhanced">
-            <button id="play" aria-label="播放分镜" title="播放分镜"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></button>
-            <div class="time" aria-hidden="true"><span id="elapsed">00:00</span> / 00:08</div>
-            <span id="edit-status" role="status">静态分镜</span>
-            <button id="undo" title="恢复这条字幕" aria-label="恢复这条字幕" hidden><svg class="icon restart" aria-hidden="true"><use href="#i-restart"/></svg></button>
-            <button id="edit"><svg class="icon pencil" aria-hidden="true"><use href="#i-pencil"/></svg>改字幕</button>
-          </div>
-          <div class="track enhanced">
-            <div class="strips" aria-hidden="true">
-              <div data-still="morning" data-caption="清晨，从一杯咖啡开始。" data-alt="清晨的咖啡杯和手冲壶"></div>
-              <div data-still="pour" data-caption="第一滴落进杯里。" data-alt="咖啡从滤杯滴落"></div>
-              <div data-still="steam" data-caption="热气慢慢升起。" data-alt="咖啡杯口的热气"></div>
-              <div data-still="finish" data-caption="趁热，喝一口。" data-alt="阳光照在咖啡杯上"></div>
-            </div>
-            <div id="cursor" aria-hidden="true"></div>
-            <input type="range" min="0" max="8000" step="10" value="0" id="timeline" aria-label="拖动时间轴预览四张静态分镜" aria-valuetext="第 1 张，共 4 张">
-          </div>
+          <span class="sr-only" id="edit-status" role="status"></span>
           <noscript><a href="https://bailu-04.github.io/CinePilot/">查看 CinePilot 实机界面</a></noscript>
-        </figure>
+        </div>
       </div>
     </section>
     <section class="wrap block" id="works">
@@ -143,20 +159,20 @@
           <div class="meta"><span>01</span>AIGC 漫剧工作台<small>本地演示</small></div>
           <h3><a href="https://bailu-04.github.io/CinePilot/">CinePilot</a></h3>
           <noscript><a class="text-link" href="assets/canvas.png">查看节点画布</a></noscript>
-          <p>我把字幕和画面分开编辑。给 5 秒样片改完字幕后，直接沿用原片导出 1080p 视频，无需重新生成镜头。</p>
+          <p>用《海岸列车》体验逐镜改字幕。再看 CinePilot 的实测记录，了解如何沿用原片导出 1080p 视频。</p>
           <div class="links">
             <button type="button" class="text-link study enhanced" aria-haspopup="dialog" aria-label="阅读 CinePilot 案例">阅读案例<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
             <a href="https://bailu-04.github.io/CinePilot/" class="text-link primary">看实机界面<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/CinePilot" class="text-link source"><svg class="icon code" aria-hidden="true"><use href="#i-code"/></svg>源码</a>
           </div>
         </div>
         <template>
-          <h3>改一句字幕，保留已选好的镜头</h3>
+          <h3>《海岸列车》的逐镜字幕编辑</h3>
           <dl>
-            <dt>改稿场景</dt><dd>创作者已经选好了镜头，只想改一句台词。如果每次修改都重新生成画面，人物的表情和构图就可能变化。</dd>
-            <dt>我的取舍</dt><dd>镜头版本放在节点画布上，选中一个版本再加入成片。字幕单独占一条轨道，文字或显示时间变了，底下的镜头照常使用。</dd>
-            <dt>一次实测</dt><dd>让「午后的窗边」在第 0.5 秒出现，第 4 秒消失。原视频路径保持不变，新增图片和视频生成任务均为 0。导出的 5 秒 1080p MP4 通过了解码和浏览器播放检查。</dd>
+            <dt>改稿场景</dt><dd class="rewrite">第一镜已经拍到了海边和列车。把旁白缩短为「还好，赶上了」，画面交代地点，文字只留下赶车后的那口气。</dd>
+            <dt>交互设计</dt><dd>先点缩略图选镜头，再拖进度条找时间。编辑时暂停播放，输入的文字直接叠在画面上。误改后能单独恢复这一句，其他镜头和时长都保留。</dd>
+            <dt>产品验证</dt><dd>在 CinePilot 中，字幕有独立的时间轨。一次 5 秒样片实测中，字幕在第 0.5 秒出现、第 4 秒消失。沿用原片导出 1080p 视频，新增图像和视频生成任务均为 0。</dd>
           </dl>
-          <p class="boundary">首屏的四张静态分镜用来体验改字幕，和这次导出测试用的是不同素材。</p>
+          <p class="boundary">《海岸列车》是本页的 AI 静态分镜演示。切换到「剪辑时间轴」可看产品实机，导出验证使用了另一段样片。</p>
           <a class="text-link proof" href="https://github.com/BAILU-04/CinePilot/blob/main/docs/verification.md">导出验证<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a>
         </template>
       </article>
@@ -354,7 +370,7 @@
       <div class="heading"><h2>设计笔记<span lang="en">Design notes</span></h2></div>
       <details class="record" open>
         <summary><span class="number">01</span><span class="note-topic">CinePilot</span><span>哪些改动需要重新生成画面？</span><svg class="icon plus" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-        <div class="note-copy"><p>字幕里的一个错字，和镜头里人物的表情，应该走两条修改路径。前者只改文字和时间，后者才需要回到画布挑选或生成新版本。</p><p>验收时，我先看修改后有没有新的生成任务，再核对字幕的出现时间和原片路径。只看成片容易漏掉一件事，后台可能为几乎相同的画面又跑了一次生成。</p><div class="links"><a href="https://github.com/BAILU-04/CinePilot#readme" class="text-link">项目说明<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/CinePilot/blob/main/docs/verification.md" class="text-link">验证记录<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a></div></div>
+        <div class="note-copy"><p>给《海岸列车》改旁白时，我希望编辑器保留已经选好的镜头。四张缩略图用来选镜头，进度条只管时间，签名里的蓝色在这里标出选中状态。</p><p>在 CinePilot 里，我把改字幕和改画面分开。前者在时间轴完成，后者才回到画布挑选或生成另一个版本。验收时除了对照成片，我还检查原片路径和新增任务，确认后台没有重新生成画面。</p><div class="links"><a href="https://github.com/BAILU-04/CinePilot#readme" class="text-link">项目说明<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/CinePilot/blob/main/docs/verification.md" class="text-link">验证记录<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a></div></div>
       </details>
       <details class="record">
         <summary><span class="number">02</span><span class="note-topic">MioBot</span><span>助手忘记一条偏好，是否也要删除聊天？</span><svg class="icon plus" aria-hidden="true"><use href="#i-plus"/></svg></summary>
@@ -406,12 +422,21 @@
     </div>
     <div class="case-layout">
     <div class="media">
+      <div id="case-film" hidden>
+        <div id="case-story">
+          <div class="still current" role="img"></div>
+          <div class="scene-label">海岸列车 · AI 分镜 <span></span></div>
+          <p id="case-line"></p>
+        </div>
+      </div>
       <a id="original" aria-label="打开原图" title="打开原图" target="_blank" rel="noopener"><img alt="" id="screen"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
       <div class="shot-controls">
         <div id="switcher" role="group" aria-label="切换产品界面" hidden>
-          <button data-shot="cinepilot.webp" aria-pressed="true">剪辑时间轴</button>
+          <button data-shot="story" aria-pressed="true">分镜示例</button>
+          <button data-shot="cinepilot.webp" aria-pressed="false">剪辑时间轴</button>
           <button data-shot="canvas.png" aria-pressed="false">节点画布</button>
         </div>
+        <button id="try-shot" hidden>试改字幕<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         <a id="full-size" href="assets/cinepilot.webp" target="_blank" rel="noopener">查看原图<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a>
       </div>
     </div>

@@ -21,6 +21,8 @@
 
 ## 字幕交互演示
 
-`film/` 中的四张 WebP 来自 [CinePilot 的静态分镜](https://github.com/BAILU-04/CinePilot/tree/main/apps/web/public/studioDemo)。原项目用 ImageGen 制作了四张独立的咖啡分镜，用于预置演示，详见[素材说明](https://github.com/BAILU-04/CinePilot/blob/main/apps/web/public/studioDemo/assetNotes.txt)。本站使用网页压缩版本，并单独绘制时间轴、字幕和控制按钮。
+当前的《海岸列车》使用 ImageGen 为作品集单独制作的四幅静态分镜。网页通过同一张 [WebP 图集](film/coast.webp) 展示进站、上车、沿途和归途四个镜头，按镜头分别保存本页的字幕。案例里的剪辑时间轴与节点画布是 CinePilot 的实机截图。实际样片的导出结果以[验证记录](https://github.com/BAILU-04/CinePilot/blob/main/docs/verification.md)为准。
+
+早期咖啡预览图来自 [CinePilot 预置素材](https://github.com/BAILU-04/CinePilot/tree/main/apps/web/public/studioDemo)，保留文件供旧版缓存使用。
 
 Mosslume 和暮钟食堂在列表里使用较小的 WebP 预览图，案例中的「查看原图」链接仍指向完整截图。

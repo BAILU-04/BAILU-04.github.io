@@ -92,13 +92,14 @@
     const info = $('template', card);
     const isFilm = card.id === 'cinepilot';
     $('#switcher').hidden = !isFilm;
-    changeShot(image.src, image.alt, isFilm ? 'cinepilot.webp' : '');
-    $('#original').href = $('#full-size').href = $('.stage', card).href;
+    changeShot(image.src, image.alt, isFilm ? 'story' : '');
+    if (!isFilm) $('#original').href = $('#full-size').href = $('.stage', card).href;
     preview.dataset.project = card.id;
     $('#position').textContent = (index + 1) + ' / ' + slides.length;
     $('#project-name').textContent = $('h3', card).textContent;
     const description = $('#description');
     description.replaceChildren(info ? info.content.cloneNode(true) : $('p', card).cloneNode(true));
+    if (isFilm) $('.rewrite', description).textContent = film[frame].dataset.note;
     const links = $('#project-links');
     links.replaceChildren(...all('.links a', card).map(a => a.cloneNode(true)));
     const proof = $('.proof', description);
@@ -142,31 +143,54 @@
 
   const shots = all('#switcher [data-shot]');
   function changeShot(src, caption, selection) {
-    $('#screen').src = src;
-    $('#screen').alt = caption;
-    $('#original').href = $('#full-size').href = src;
+    const story = selection === 'story';
+    $('#original').hidden = $('#full-size').hidden = story;
+    $('#case-film').hidden = $('#try-shot').hidden = !story;
+    if (story) {
+      const scene = $('#case-story .still');
+      scene.dataset.scene = film[frame].dataset.still;
+      scene.setAttribute('aria-label', film[frame].dataset.alt);
+      $('.scene-label span').textContent = '0' + (frame + 1);
+      $('#case-line').textContent = form.hidden ? captions[frame] : field.value;
+    } else {
+      $('#screen').src = src;
+      $('#screen').alt = caption;
+      $('#original').href = $('#full-size').href = src;
+    }
     for (const button of shots) button.setAttribute('aria-pressed', String(selection === button.dataset.shot));
   }
   for (const button of shots) button.addEventListener('click', () => {
     changeShot('assets/' + button.dataset.shot, 'CinePilot · ' + button.textContent, button.dataset.shot);
   });
+  $('#try-shot').addEventListener('click', () => {
+    history.replaceState(null, '', '#about');
+    preview.close();
+    $('.studio').scrollIntoView({block:'center',behavior:'instant'});
+    if (form.hidden) {
+      edit.click();
+      field.value = film[frame].dataset.line;
+      previewCaption();
+      $('#editing-shot').textContent = '示例预览 · 未保存';
+      field.select();
+    } else {
+      field.focus();
+    }
+  });
 
   // The four stills and caption track are local to this page.
   const film = all('[data-still]');
   const captions = film.map(shot => shot.dataset.caption);
-  // Keep the old frame visible while a new one is loading on a slow connection.
-  const stills = film.map((shot, i) => {
-    const img = i === 0 ? $('#still') : new Image(941, 1672);
-    img.alt = shot.dataset.alt;
-    img.dataset.shot = shot.dataset.still;
+  // Use a single image sheet for all four scenes and the thumbnail rail.
+  const layers = film.map((shot, i) => {
+    const layer = i ? document.createElement('div') : $('.still');
     if (i) {
-      img.hidden = true;
-      img.src = 'assets/film/' + shot.dataset.still + '.webp';
-      $('#still').after(img);
+      layer.className = 'still';
+      layer.dataset.scene = shot.dataset.still;
+      layer.setAttribute('role','img');
+      layer.setAttribute('aria-label', shot.dataset.alt);
+      $('.viewer').prepend(layer);
     }
-    img.addEventListener('load', () => { if (frame === i) displayFrame(); });
-    img.addEventListener('error', () => { if (frame === i) displayFrame(); });
-    return img;
+    return layer;
   });
   const timeline = $('#timeline');
   const play = $('#play');
@@ -183,35 +207,26 @@
   function drawCaption() {
     $('#subtitle').textContent = captions[frame];
     const changed = captions[frame] !== film[frame].dataset.caption;
+    film[frame].classList.toggle('modified', changed);
     undo.hidden = !changed;
-    $('#edit-status').textContent = changed ? '已改字幕，画面保留' : '静态分镜';
   }
   function displayFrame() {
-    const img = stills[frame];
-    if (!img.complete || !img.naturalWidth) {
-      edit.disabled = true;
-      undo.hidden = true;
-      $('#subtitle').hidden = true;
-      $('#edit-status').textContent = img.complete ? '分镜加载失败' : '分镜加载中';
-      return;
-    }
-    stills.forEach(item => { item.hidden = item !== img; });
-    if (form.hidden) {
-      edit.disabled = false;
-      $('#subtitle').hidden = false;
-      drawCaption();
-    }
+    layers.forEach((layer, i) => {
+      layer.classList.toggle('current', i === frame);
+      layer.setAttribute('aria-hidden', String(i !== frame));
+      film[i].setAttribute('aria-pressed', String(i === frame));
+    });
+    drawCaption();
   }
   function draw(time) {
     clock = Math.min(end, Math.max(0, time));
     timeline.value = String(clock);
     $('#elapsed').textContent = '00:0' + Math.floor(clock / 1000);
-    $('#cursor').style.left = (100 * clock / end) + '%';
+    $('#cursor').style.width = (100 * clock / end) + '%';
     const i = Math.min(film.length - 1, Math.floor(clock / length));
     if (i !== frame) {
       frame = i;
       const shot = film[i];
-      film.forEach(item => item.classList.toggle('active', item === shot));
       timeline.setAttribute('aria-valuetext', '第 ' + (frame + 1) + ' 张，共 4 张。' + shot.dataset.alt);
       displayFrame();
     }
@@ -224,8 +239,7 @@
     play.setAttribute('aria-label', play.title);
   }
   function tick(t) {
-    if (stills[frame].complete) draw(t - start);
-    else start = t - clock;
+    draw(t - start);
     if (clock < end) request = requestAnimationFrame(tick);
     else stop();
   }
@@ -247,26 +261,48 @@
     draw(Math.min(film.length - 1, next) * length);
     stop();
   });
+  film.forEach((shot,i) => {
+    shot.addEventListener('click', () => {
+      draw(i * length);
+      stop();
+    });
+    shot.addEventListener('keydown', event => {
+      if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      let next = (i + (event.key === 'ArrowRight' ? 1 : -1) + film.length) % film.length;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = film.length - 1;
+      film[next].click();
+      film[next].focus({preventScroll:true});
+    });
+  });
+  function previewCaption() {
+    field.setCustomValidity('');
+    $('#caption-count').textContent = field.value.length + ' / ' + field.maxLength;
+    $('#subtitle').textContent = field.value.trim();
+  }
   edit.addEventListener('click', () => {
     stop();
-    field.setCustomValidity('');
     field.value = captions[frame];
+    $('#editing-shot').textContent = '分镜 0' + (frame + 1) + ' · 本页预览';
+    $('.edit-bar').inert = $('.strips').inert = true;
     form.hidden = false;
-    $('#subtitle').hidden = true;
-    for (const control of [play,timeline,edit,undo]) control.disabled = true;
-    $('#edit-status').textContent = '仅在本页预览';
+    previewCaption();
     field.focus();
     field.select();
   });
   function endEdit(save) {
     if (save) captions[frame] = field.value.trim();
     form.hidden = true;
-    $('#subtitle').hidden = false;
-    for (const control of [play,timeline,edit,undo]) control.disabled = false;
+    $('.edit-bar').inert = $('.strips').inert = false;
     drawCaption();
+    $('#edit-status').textContent = save ? '当前分镜字幕已更新' : '已取消修改';
     edit.focus({preventScroll:true});
   }
-  field.addEventListener('input', () => field.setCustomValidity(''));
+  field.addEventListener('input', () => {
+    $('#editing-shot').textContent = '分镜 0' + (frame + 1) + ' · 本页预览';
+    previewCaption();
+  });
   form.addEventListener('submit', e => {
     e.preventDefault();
     if (!field.value.trim()) {
@@ -279,6 +315,7 @@
   $('#cancel').addEventListener('click', () => endEdit(false));
   undo.addEventListener('click', () => {
     captions[frame] = film[frame].dataset.caption;
+    $('#edit-status').textContent = '当前分镜字幕已恢复';
     drawCaption();
     edit.focus({preventScroll:true});
   });

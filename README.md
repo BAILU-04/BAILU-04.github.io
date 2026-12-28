@@ -4,9 +4,9 @@
 
 首页展示七个项目、四个工具和六篇设计笔记。先看 [CinePilot](https://bailu-04.github.io/#case-cinepilot) 的字幕改稿、[MioBot](https://bailu-04.github.io/#case-miobot) 的偏好管理和 [Mosslume](https://bailu-04.github.io/#case-mosslume) 的营地协作，也可以直接试玩[暮钟食堂](https://bailu-04.github.io/duskbell-tavern/)。
 
-首屏用四张预置分镜演示字幕编辑。播放或拖动时间轴，选择「改字幕」，输入新文字并点击「完成」。字幕只在当前页面生效，支持逐条恢复。这个演示不会发起生成任务或导出视频。实际的 5 秒样片测试见 [CinePilot 验证记录](https://github.com/BAILU-04/CinePilot/blob/main/docs/verification.md)。
+首屏的《海岸列车》由四张 AI 静态分镜组成。点击缩略图切换镜头，也可以播放或拖动进度条。选择「编辑字幕」后，输入的文字会同步出现在画面里。按「完成」即可保留本次修改。打开「查看案例」，当前画面会配上相应的改稿建议。点击「试改字幕」可先预览建议文本，取消后会保留原句。字幕只在当前页面生效，支持逐条恢复。这个演示不会发起生成任务或导出视频。实际的 5 秒样片测试见 [CinePilot 验证记录](https://github.com/BAILU-04/CinePilot/blob/main/docs/verification.md)。
 
-点击项目截图可阅读案例，CinePilot 支持切换剪辑时间轴与节点画布。切换项目时地址同步更新，点击「复制链接」即可分享当前案例。快捷搜索支持查找作品、工具和笔记正文。
+点击项目截图可阅读案例，CinePilot 支持切换分镜示例、剪辑时间轴和节点画布。切换项目时地址同步更新，点击「复制链接」即可分享当前案例。快捷搜索支持查找作品、工具和笔记正文。
 
 ## 键盘操作
 
