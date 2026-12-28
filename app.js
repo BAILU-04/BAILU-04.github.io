@@ -140,7 +140,8 @@
   const shots = all('#switcher [data-shot]');
   function showMedia(which) {
     const card = slides[index];
-    const image = $('.stage img', card);
+    const tour = $('#demo-dialog .tour-image');
+    const image = tour || $('.stage img', card);
     const interactive = which === 'story';
     stop();
     $('#demo-dialog').hidden = !interactive;
@@ -149,7 +150,7 @@
       const canvas = which === 'canvas.png';
       $('#screen').src = canvas ? 'assets/canvas.png' : image.dataset.screen || image.getAttribute('src');
       $('#screen').alt = canvas ? 'CinePilot · 节点画布' : image.dataset.alt || image.alt;
-      $('#original').href = $('#full-size').href = canvas ? 'assets/canvas.png' : $('.stage', card).getAttribute('href');
+      $('#original').href = $('#full-size').href = canvas ? 'assets/canvas.png' : tour ? tour.src : $('.stage', card).getAttribute('href');
     }
     for (const button of shots) button.setAttribute('aria-pressed', String(which === button.dataset.shot));
   }
@@ -157,7 +158,8 @@
     const active = labs.has(card.id);
     const movie = card.id === 'cinepilot';
     $('#switcher').hidden = !active;
-    shots[1].textContent = movie ? '剪辑时间轴' : '实机界面';
+    shots[0].textContent = movie ? '交互演示' : '实机导览';
+    shots[1].textContent = movie ? '剪辑时间轴' : '完整截图';
     shots[2].hidden = !movie;
     attachDemo(card.id);
     showMedia(active ? 'story' : 'screen');
@@ -192,11 +194,36 @@
   let clock = 0;
   let request = 0;
   let start;
+  const prompts = [
+    '画面已经交代了地点。试着只留下赶上车时的那口气。',
+    '让熟悉的座位暗示一段往事，试试不直接写旅行包。',
+    '把视线移到窗外，用白帆的变化写出列车在前进。',
+    '远景留给观众。试试用一句话，暗示终点有人在等。'
+  ];
+  const tryLine = $('#try-line');
+  function guideCaption(changed) {
+    const editing = !form.hidden;
+    const tip = editing ? '可直接改写，在画面上预览。点「完成」只保存这一镜。'
+      : changed ? '改稿已保留。想对比原来的版本？' : prompts[frame];
+    $('#shot-tip').textContent = '第' + '一二三四'[frame] + '镜 · ' + tip;
+    $('#restore-line').hidden = editing || !changed;
+    tryLine.hidden = editing;
+    tryLine.textContent = !changed ? '试改字幕' : frame === film.length - 1 ? '回到首镜' : '下一镜';
+  }
+  $('#restore-line').addEventListener('click', () => undo.click());
+  tryLine.addEventListener('click', () => {
+    if (captions[frame] !== film[frame].dataset.caption) film[(frame + 1) % film.length].click();
+    else {
+      edit.click();
+      $('#suggest').click();
+    }
+  });
   function drawCaption() {
     $('#subtitle').textContent = captions[frame];
     const changed = captions[frame] !== film[frame].dataset.caption;
     film[frame].classList.toggle('modified', changed);
     undo.hidden = !changed;
+    guideCaption(changed);
   }
   function displayFrame() {
     layers.forEach((layer, i) => {
@@ -277,6 +304,7 @@
     $('#editing-shot').textContent = '分镜 0' + (frame + 1) + ' · 预览';
     $('.edit-bar').inert = $('.strips').inert = true;
     form.hidden = false;
+    guideCaption();
     previewCaption();
     field.focus();
     field.select();
@@ -359,89 +387,127 @@
     if (!preview.open) releaseDemo();
   });
 
-  // Only one preference can be shared. The other assistant has no time by default.
-  function setupMemory(panel) {
-    const hours = all('[data-hour]', panel);
-    const share = $('.share-pref', panel);
-    let hour, shared;
-    function render() {
-      hours.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hour === hour)));
-      share.setAttribute('aria-checked', String(shared));
-      $('[data-route]', panel).textContent = hour + ' 出发，' + (hour === '07:30' ? '08:30' : '11:00') + ' 到灯塔。';
-      $('[data-reminder]', panel).textContent = shared
-        ? '提前半小时，' + (hour === '07:30' ? '07:00' : '09:30') + ' 提醒你。'
-        : '还不知道你几点出发。';
-      explain(panel, shared
-        ? '日程助手只读到了这一条出发偏好。换个时间，提醒会跟着变。关掉共享，行程仍然保留，日程助手也会重新询问时间。'
-        : '旅行助手记得出发时间，日程助手却要再问一次。试着共享这条偏好，再改一次时间，看两位助手如何回应。');
-    }
-    function reset() { hour = '07:30'; shared = false; render(); }
-    hours.forEach(b => b.addEventListener('click', () => { hour = b.dataset.hour; render(); }));
-    share.addEventListener('click', () => { shared = !shared; render(); });
-    $('.again', panel).addEventListener('click', reset);
-    reset();
-  }
-  setupMemory(labs.get('miobot'));
+  // Bounds are percentages of the unmodified project screenshot. A hotspot and
+  // its text action always lead to the same step, including on narrow screens.
+  const tours = {
+    miobot: [
+      { tab:0, src:'miobot', title:'桌面端 · 陪伴助手', box:[68.7,41,27.3,20], next:1, action:'看手机记忆',
+        hint:'点击右侧「当前可用记忆」，在手机上核对这条偏好。',
+        detail:'对话右侧列出接下来的安排和当前可用记忆。用户不用打断对话，就能检查助手正在使用哪些信息。' },
+      { tab:1, src:'mobile-memory', title:'手机端 · 关于你的记忆', inset:21, next:2, action:'查看安排',
+        hint:'“喜欢简短、自然的回答”这条偏好，仅陪伴助手可用。',
+        detail:'记忆页显示当前助手和每条偏好的适用范围。“仅这位助手可用”说明其他助手还不能读取这条记录。' },
+      { tab:2, src:'mobile-tasks', title:'手机端 · 我的安排', inset:37, next:3, action:'查看聊天',
+        hint:'20:50 的整理任务待提醒，21:05 的喝水提醒已暂停。',
+        detail:'两条安排都属于陪伴助手。暂停的提醒仍在列表中，可以直接核对状态，省去翻找聊天记录的步骤。' },
+      { tab:3, src:'mobile-chat', title:'手机端 · 重新连接', inset:0, next:0, action:'回到桌面',
+        hint:'切换页面再回来，可以继续看助手在后台完成的回复。',
+        detail:'用户发完消息后离开了页面。重新连接时，已经完成的回复仍然出现在这条消息下面，保留了对话上下文。' }
+    ],
+    aipm: [
+      { tab:0, src:'overview', title:'工作台 · 选择入口', box:[1,33.1,14.9,4.7], next:1, action:'进入产品开发',
+        hint:'点击左侧「AI 产品开发」，或从上方切换到 Blueprint。',
+        detail:'从同一个工作台可以进入产品开发或 Agent Blueprint。前者按阶段推进一个项目，后者把方案、检查与资料放在一起。' },
+      { tab:1, src:'development', title:'产品开发 · 创建项目', box:[18.3,52.7,8.1,5.2], focus:[17,22,26,51], next:2, action:'看六个阶段',
+        hint:'填入产品名和一句话需求后，就可以开始完整流程。点击蓝框查看示例。',
+        detail:'先用一句话讲清产品做什么。这里展示创建入口，下一张是已建好的「访谈纪要助手」演示项目。' },
+      { tab:1, src:'development-project', title:'访谈纪要助手 · PRD 体检', box:[32.8,74.7,22.7,6.7], focus:[17,34,47,55], next:1, action:'回到创建页',
+        hint:'左侧列出六个阶段。放大查看文件和验收入口，或切换到 Blueprint。',
+        detail:'这个项目停在第 0 阶段。完成 PRD 体检后，后面还有技术选型、后端 MVP、正式前端、上线部署和收尾。' },
+      { tab:2, src:'blueprint', title:'Blueprint · 产品工作区', box:[30.7,14.2,8.3,5], focus:[17,8,40,37], next:4, action:'打开资料库',
+        hint:'点「17 个组件与资料」，从产品方案切到项目文档。',
+        detail:'工作区把产品循环、方案与检查、组件资料和原有运行记录分开。阅读资料时，仍然可以回到项目原来的任务。' },
+      { tab:2, src:'blueprint-library', title:'Blueprint · 使用引导', box:[37.2,41,58.5,24.5], next:3, action:'回到工作区',
+        hint:'左侧是项目文件，右侧已打开《Agent Blueprint 使用引导》。',
+        detail:'在「17 个组件与资料」里，用户能边查找文件边读文档。切换文件时，左侧的目录保留在原位。' }
+    ],
+    duskbell: [
+      { tab:0, src:'live-praise', title:'第 2 夜 · 客人好评', box:[18,45,16,7], focus:[9,35,35,34], next:1, action:'翻开账本',
+        hint:'上菜 1/1，满意度 95 分。点击客人的好评，看打烊时拿了多少奖金。',
+        detail:'这一晚只有一份订单，已经送达。顾客在餐桌旁给出好评，右上角同步显示已上菜的份数和满意度。' },
+      { tab:0, src:'perfect-result', title:'完美之夜 · 净赚 53', box:[16,39,34,37], next:0, action:'回到餐厅',
+        hint:'营业收入 30，额外奖金 23。切到第 4 夜，对照同一栏的赔付。',
+        detail:'95 分超过好评奖励门槛。这一夜没有损坏和赔付，账本里的收入和额外奖金合计为 53。' },
+      { tab:1, src:'live-complaint', title:'第 4 夜 · 客人离席', box:[34.4,45.6,16,9], focus:[26,35,37,35], next:3, action:'翻开账本',
+        hint:'上菜 0/1，满意度 0 分。点开客人的抱怨，核对漏单的代价。',
+        detail:'这一晚客人等到离开也没有收到餐点。右上角的上菜数和桌边的抱怨一起说明了差评的原因。' },
+      { tab:1, src:'failed-result', title:'差评赔付 · 净亏 39', box:[16,39,34,37], next:2, action:'回到餐厅',
+        hint:'差评赔付 35，损坏支出 4。切到第 2 夜，可以直接对照两份账本。',
+        detail:'这一夜没有营业收入。账本把损坏和差评赔付分开，玩家可以看到漏单对应的那一笔支出。' }
+    ]
+  };
+  const tourControls = new Map();
+  for (const [id, steps] of Object.entries(tours)) {
+    const panel = labs.get(id);
+    const tabs = all('[data-topic]', panel);
+    const stage = $('.tour-stage', panel);
+    const frame = $('.tour-frame', panel);
+    const image = $('.tour-image', panel);
+    const inset = $('.tour-inset', panel);
+    const spot = $('.tour-spot', panel);
+    const zoom = $('.tour-zoom', panel);
+    const next = $('.tour-next', panel);
+    let position = 0;
 
-  // This example illustrates manual review. It never sends a transcript or approves a real task.
-  function setupReview(panel) {
-    const versions = all('[data-version]', panel);
-    const actions = all('[data-verdict]',panel);
-    const output = $('.review-line', panel);
-    const flag = $('[role=status]',panel);
-    const records = [
-      { text:'民宿允许客人周五晚上十点后入住。', note:'受访者在问能否晚到，第一版却把问题写成了民宿的承诺。可以退回这版，再看修订后是否保留了原意。' },
-      { text:'住客想确认周五晚十点后能否入住。', note:'第二版把未经证实的承诺改回了住客的疑问。回看原话，检查星期、时间和语气，再决定这条纪要能否通过。' }
-    ];
-    let version = 0;
-    const verdicts = [null, null];
-    function render() {
-      const result = verdicts[version];
-      versions.forEach((b,i) => b.setAttribute('aria-pressed', String(i === version)));
-      actions.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.verdict === result)));
-      output.textContent = records[version].text;
-      const correct = result === (version ? 'pass' : 'return');
-      let hint = '对照原话，给这版纪要把关。';
-      if (result === 'pass') hint = correct ? '已通过，保留了原意。' : '再核对，民宿承诺过吗？';
-      if (result === 'return') hint = correct ? '已退回，切换到 V2 复核。' : '这版保留了疑问，可以通过。';
-      flag.textContent = hint;
-      flag.classList.toggle('mismatch', !!result && !correct);
-      explain(panel, records[version].note);
+    function magnify(on) {
+      stage.classList.toggle('magnified', on);
+      zoom.setAttribute('aria-pressed', String(on));
+      $('span', zoom).textContent = on ? '查看全图' : '放大细节';
     }
-    versions.forEach((b,i) => b.addEventListener('click', () => { version = i; render(); }));
-    actions.forEach(b => b.addEventListener('click', () => { verdicts[version] = b.dataset.verdict; render(); }));
-    $('.again',panel).addEventListener('click', () => { version = 0; verdicts.fill(null); render(); });
-    render();
-  }
-  setupReview(labs.get('aipm'));
-
-  function setupDiner(panel) {
-    const tickets = all('[data-dish]', panel);
-    const times = { soup: 2, steak: 4 };
-    function serve(first) {
-      const total = times.soup + times.steak;
-      const soup = first === 'soup' ? times.soup : total;
-      const steak = first === 'steak' ? times.steak : total;
-      const penalty = soup > 3 ? 6 : 0;
-      for (const ticket of tickets) {
-        const picked = ticket.dataset.dish === first;
-        ticket.setAttribute('aria-pressed', String(picked));
-        $('span', ticket).textContent = first ? (picked ? '先上' : '后上') : ticket.dataset.dish === 'soup' ? '1 号桌' : '2 号桌';
+    function openStep(i) {
+      position = i;
+      const s = steps[i];
+      const phone = s.inset !== undefined;
+      magnify(false);
+      for (const tab of tabs) tab.setAttribute('aria-pressed', String(+tab.dataset.topic === s.tab));
+      stage.classList.toggle('phone', phone);
+      inset.hidden = !phone;
+      zoom.hidden = phone;
+      spot.hidden = phone;
+      image.src = s.src === 'miobot' ? 'assets/miobot.webp' : 'assets/tours/' + s.src + '.webp';
+      image.alt = s.title + ' · 实机截图';
+      if (phone) {
+        $('img', inset).src = image.src;
+        inset.style.setProperty('--shift', '-' + s.inset + '%');
       }
-      $('.ledger p', panel).textContent = !first ? '选一道菜，看看哪桌会等太久。'
-        : '汤 ' + soup + ' 分钟 · 鹿排 ' + steak + ' 分钟' + (penalty ? '，赔付 6' : '，均准时');
-      $('.ledger b', panel).textContent = first ? '净赚 ' + (50 - 16 - penalty) : '示例账本';
-      explain(panel, !first
-        ? '两桌同时下单。菌菇汤最多等 3 分钟，鹿排可以等 6 分钟。试试先做耗时更长的鹿排，再换个顺序比较。'
-        : penalty
-        ? '先上鹿排，菌菇汤到第 6 分钟才上桌，比约定晚了 3 分钟。收入 50，扣掉成本 16 和赔付 6，净赚 28。'
-        : '先上汤，鹿排在第 6 分钟刚好送达。总用时仍是 6 分钟，两桌都准时，收入 50 扣掉成本 16 后净赚 34。');
+      const [x,y,w,h] = s.box || [0,0,100,100];
+      Object.assign(spot.style,{left:x+'%', top:y+'%', width:w+'%',height:h+'%'});
+      spot.classList.toggle('edge', x + w > 90);
+      const [fx,fy,fw,fh] = s.focus || [x,y,w,h];
+      const scale = Math.min(3.65, 90 / Math.max(fw,fh));
+      // Clamp the transform to keep the original frame under the whole viewport.
+      function offset(center) { return Math.max(100 - scale*100, Math.min(0, 50 - scale*center)) + '%'; }
+      frame.style.setProperty('--focus', 'translate(' + offset(fx+fw/2) + ',' + offset(fy+fh/2) + ') scale(' + scale + ')');
+      const back = s.next < i;
+      spot.setAttribute('aria-label', '图中操作 · ' + (back ? '切换局部放大' : s.action));
+      $('use',spot).setAttribute('href', back ? '#i-expand' : '#i-arrow');
+      $('use',next).setAttribute('href', back ? '#i-restart' : '#i-arrow');
+      $('.tour-title span', panel).textContent = '0' + (i+1) + ' / 0' + steps.length;
+      $('.tour-title strong', panel).textContent = s.title;
+      $('.tour-copy p', panel).textContent = s.hint;
+      $('span', next).textContent = s.action;
+      explain(panel,s.detail);
     }
-    tickets.forEach(b => b.addEventListener('click', () => serve(b.dataset.dish)));
-    $('.again', panel).addEventListener('click', () => serve(null));
-    serve(null);
+    for (const tab of tabs) tab.addEventListener('click', () => {
+      // Keep the same view (service or ledger) when comparing two nights.
+      const first = steps.findIndex(s => s.tab === +tab.dataset.topic);
+      openStep(first + (id === 'duskbell' ? position % 2 : 0));
+    });
+    zoom.addEventListener('click', () => magnify(!stage.classList.contains('magnified')));
+    next.addEventListener('click', () => openStep(steps[position].next));
+    spot.addEventListener('click', () => {
+      const dest = steps[position].next;
+      if (dest < position) zoom.click();
+      else {
+        const refocus = document.activeElement === spot;
+        openStep(dest);
+        if (refocus && spot.hidden) next.focus({preventScroll:true});
+      }
+    });
+    tourControls.set(id,openStep);
+    openStep(0);
   }
-  setupDiner(labs.get('duskbell'));
+
   // Play the unmodified CinePilot exports only on request. Keep edits in the separate exercise.
   const samples = all('.original-film video');
   const reelButtons = all('[data-reel]');
@@ -508,11 +574,9 @@
   }
   function updateFilmNote() {
     if (!dialogHost.contains($('.studio'))) return;
-    const notes = {
-      window: '点时间标记，可以逐个检查字幕出现前、出现后和消失后的画面。字幕从第 0.5 秒显示到第 4 秒，片头和片尾都给画面留了空间。',
-      coffee: '从晨光里的吧台，到咖啡滴落、热气升起，再回到完整的产品画面。点任一镜头直接跳转，听一听四段各 5 秒的画面怎样配合音乐。'
-    };
-    $('#description .rewrite').textContent = notes[reel] || film[frame].dataset.note;
+    $('#description .rewrite').textContent = reel === 'window'
+      ? '点时间标记，对照字幕出现前、显示时和消失后的画面。字幕从第 0.5 秒显示到第 4 秒，片头和片尾都给画面留了空间。'
+      : film[frame].dataset.note;
   }
   function caseHash(id) {
     return '#case-' + id + (id === 'cinepilot' && reel !== 'train' ? '/' + reel : '');
@@ -547,11 +611,9 @@
     player.addEventListener('timeupdate', highlightCue);
     player.addEventListener('seeked', highlightCue);
     for (const b of cues) b.addEventListener('click', () => {
-      const coffee = player.closest('.original-film').id === 'coffee-film';
-      if (!coffee) player.pause();
+      player.pause();
       // Seek one frame past each boundary so that the new state is visible.
       player.currentTime = +b.dataset.start + (+b.dataset.start ? .05 : 0);
-      if (coffee) player.play().catch(() => {});
     });
   }
 
@@ -628,6 +690,7 @@
       event.preventDefault();
       const [id, clip] = link.hash.substring(6).split('/');
       if (clip) selectReel(clip,false);
+      if (tourControls.has(id)) tourControls.get(id)({miobot:1, aipm:2, duskbell:3}[id]);
       openPreview($('#' + id));
     });
   });
@@ -774,7 +837,7 @@
       return;
     }
     const chosen = cards.find(item => '#case-' + item.id === hash);
-    if (chosen?.id === 'cinepilot') selectReel(['coffee','window'].includes(sample) ? sample : 'train', false);
+    if (chosen?.id === 'cinepilot') selectReel(sample === 'window' ? sample : 'train', false);
     if (!chosen) return;
     if (chosen.hidden) filterWorks('all');
     ($('.study', chosen) || $('.stage', chosen)).focus({preventScroll: true});

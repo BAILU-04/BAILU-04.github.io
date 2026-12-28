@@ -23,6 +23,14 @@
 
 - [海岸列车](film/coast.webp)是为作品集制作的四张 AI 静态分镜，首镜用于 CinePilot 封面。逐镜文字仅在本页预览。
 - [午后的窗边](film/window.mp4)是 CinePilot 项目原片，1920 × 1080，5 秒，字幕时间和导出过程见[验证记录](https://github.com/BAILU-04/CinePilot/blob/main/docs/verification.md)。
-- [清晨第一杯](film/coffee.mp4)是 CinePilot 项目原片，720 × 1280，20 秒，使用[项目预置分镜和配乐](https://github.com/BAILU-04/CinePilot/tree/main/apps/web/public/studioDemo)。
-- 两段影片均保留原始 MP4 文件，播放器封面取自各自的首帧。网页内嵌播放使用等时长的小体积副本，点击「CinePilot 项目原片」可打开未改动的文件。剪辑台和节点画布仍使用实机截图。
-- [三个交互场景](design-cases.webp)使用 ImageGen 为作品集单独制作，分别对应周末看海、民宿访谈和晚市出餐。界面状态在浏览器内模拟。项目案例里的「实机界面」保留真实截图和原图入口。
+- 网页内嵌播放使用等时长的小体积副本，点击「CinePilot 项目原片」可打开原始文件。剪辑台和节点画布使用实机截图。
+
+## 实机导览
+
+下列截图保留原有构图，转为 WebP 存放在 `tours/`。界面中的标记和局部放大由网页叠加，切到「完整截图」即可查看未加标记的画面。
+
+| 仓库截图目录 | 本站对应文件名（不含扩展名） |
+| --- | --- |
+| [MioBot 手机端](https://github.com/BAILU-04/MioBot/tree/main/docs/images) | `mobile-memory`、`mobile-tasks`、`mobile-chat`。桌面端沿用 `miobot.webp`。 |
+| [AIPM Workbench](https://github.com/BAILU-04/AIPM-Workbench/tree/main/docs/assets) | `overview`、`development`、`development-project`、`blueprint`、`blueprint-library` |
+| [暮钟食堂](https://github.com/BAILU-04/duskbell-tavern/tree/main/docs/screenshots) | 第 2 夜使用 `live-praise` 和 `perfect-result`，第 4 夜使用 `live-complaint` 和 `failed-result`。 |
