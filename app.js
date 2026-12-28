@@ -138,32 +138,34 @@
   }
 
   const shots = all('#switcher [data-shot]');
+  let pauseCooking;
   function showMedia(which) {
     const card = slides[index];
-    const tour = $('#demo-dialog .tour-image');
-    const image = tour || $('.stage img', card);
-    const interactive = which === 'story';
+    const panel = labs.get(card.id);
+    const interactive = which !== 'screen';
     stop();
+    if (panel?.classList.contains('experience')) {
+      switchPractice(panel,which);
+      const title = $('#description .context-title');
+      if (title) title.textContent = which==='story' ? '操作提示' : '画面解读';
+    }
     $('#demo-dialog').hidden = !interactive;
     $('#original').hidden = $('#full-size').hidden = interactive;
     if (!interactive) {
-      const canvas = which === 'canvas.png';
-      $('#screen').src = canvas ? 'assets/canvas.png' : image.dataset.screen || image.getAttribute('src');
-      $('#screen').alt = canvas ? 'CinePilot · 节点画布' : image.dataset.alt || image.alt;
-      $('#original').href = $('#full-size').href = canvas ? 'assets/canvas.png' : tour ? tour.src : $('.stage', card).getAttribute('href');
+      const tour = $('#demo-dialog .tour-image');
+      const image = tour || $('.stage img',card);
+      $('#screen').src = image.dataset.screen || image.src;
+      $('#screen').alt = image.alt;
+      $('#original').href = $('#full-size').href = tour ? tour.src : $('.stage',card).getAttribute('href');
     }
-    for (const button of shots) button.setAttribute('aria-pressed', String(which === button.dataset.shot));
+    for (const button of shots) button.setAttribute('aria-pressed',String(which===button.dataset.shot));
   }
   function prepareMedia(card) {
     const active = labs.has(card.id);
-    const movie = card.id === 'cinepilot';
-    $('#switcher').hidden = !active;
-    shots[0].textContent = movie ? '交互演示' : '实机导览';
-    shots[1].textContent = movie ? '剪辑时间轴' : '完整截图';
-    shots[2].hidden = !movie;
+    $('#switcher').hidden = !active || card.id==='cinepilot';
     attachDemo(card.id);
     showMedia(active ? 'story' : 'screen');
-    if (movie) updateFilmNote();
+    if (card.id==='cinepilot') updateFilmNote();
   }
   for (const button of shots) button.addEventListener('click', () => showMedia(button.dataset.shot));
 
@@ -248,7 +250,7 @@
     }
   }
   function stop() {
-    pauseSample();
+    pauseCooking?.();
     cancelAnimationFrame(request);
     request = 0;
     $('use', play).setAttribute('href', '#i-play');
@@ -361,10 +363,22 @@
     scheduleUpdate();
   }
   selector.forEach(b => b.addEventListener('click', () => chooseDemo(b.dataset.show)));
-  function explain(panel, message) {
-    explanations.set(panel.dataset.lab, message);
+  function explain(panel,message,mode='tour') {
+    const key = panel.dataset.lab + '/' + mode;
+    if (explanations.get(key)===message) return;
+    explanations.set(key,message);
+    if (dialogHost.contains(panel) && panel.dataset.mode===mode) {
+      const line = $('#description .decision');
+      if (line) line.textContent = message;
+    }
+  }
+  function switchPractice(panel,which) {
+    const story = which==='story';
+    panel.dataset.mode = story ? 'story' : 'tour';
+    $('.hands',panel).hidden = !story;
+    $('.lab',panel).hidden = story;
     const line = $('#description .decision');
-    if (line && dialogHost.contains(panel)) line.textContent = message;
+    if (line && dialogHost.contains(panel)) line.textContent = explanations.get(panel.dataset.lab+'/'+panel.dataset.mode);
   }
   function releaseDemo() {
     const active = dialogHost.firstElementChild;
@@ -372,6 +386,7 @@
     stop();
     active.hidden = active.dataset.lab !== current;
     home.append(active);
+    if (active.classList.contains('experience')) switchPractice(active,'story');
     home.style.minHeight = '';
   }
   function attachDemo(id) {
@@ -381,7 +396,6 @@
     if (current === id) home.style.minHeight = home.offsetHeight + 'px';
     dialogHost.append(active);
     active.hidden = false;
-    if (explanations.has(id)) explain(active, explanations.get(id));
   }
   preview.addEventListener('close', () => {
     if (!preview.open) releaseDemo();
@@ -436,7 +450,6 @@
         detail:'这一夜没有营业收入。账本把损坏和差评赔付分开，玩家可以看到漏单对应的那一笔支出。' }
     ]
   };
-  const tourControls = new Map();
   for (const [id, steps] of Object.entries(tours)) {
     const panel = labs.get(id);
     const tabs = all('[data-topic]', panel);
@@ -504,118 +517,398 @@
         if (refocus && spot.hidden) next.focus({preventScroll:true});
       }
     });
-    tourControls.set(id,openStep);
     openStep(0);
   }
 
-  // Play the unmodified CinePilot exports only on request. Keep edits in the separate exercise.
-  const samples = all('.original-film video');
-  const reelButtons = all('[data-reel]');
-  function configurePlayer(player) {
-    const playerBox = player.closest('.player');
-    const playControl = $('.media-play', playerBox);
-    const volume = $('.media-sound', playerBox);
-    const fullscreen = $('.media-full', playerBox);
-    const range = $('input', playerBox);
-    const label = $('.media-clock', playerBox);
-    const error = $('.media-error', playerBox);
-    const name = player.getAttribute('aria-label').split('，')[0];
-    const total = Number(range.max);
-    player.controls = false;
-    player.tabIndex = -1;
-    function mark(button, text, icon) {
-      button.title = text;
-      button.setAttribute('aria-label',text);
-      $('use',button).setAttribute('href','#i-' + icon);
-    }
-    function update() {
-      range.value = player.currentTime;
-      range.setAttribute('aria-valuetext', player.currentTime.toFixed(1) + ' 秒，共 ' + total + ' 秒');
-      label.textContent = '00:' + String(Math.floor(player.currentTime)).padStart(2,'0');
-    }
-    function status() {
-      mark(playControl, (player.paused ? (player.ended ? '重播' : '播放') : '暂停') + name, player.paused ? 'play' : 'pause');
-      mark(volume, player.muted ? '打开原声' : '关闭原声', player.muted ? 'quiet' : 'speaker');
-    }
-    function toggle() {
-      if (player.paused) player.play().catch(() => {});
-      else player.pause();
-    }
-    for (const evt of ['play','pause','ended','volumechange']) player.addEventListener(evt,status);
-    player.addEventListener('timeupdate',update);
-    const waiting = $('.buffering', playerBox);
-    for (const type of ['waiting', 'seeking', 'play']) player.addEventListener(type, () => {
-      if (player.readyState < 3 && !player.error) waiting.hidden = false;
+  // Each exercise lives in one DOM subtree. Opening the case keeps the same
+  // draft, edits or cooking progress that the visitor started on the homepage.
+  function setupPractice(id, init) {
+    const panel = labs.get(id);
+    const box = $('.hands', panel);
+    const {reset,pause} = init(box, (tip, detail) => {
+      const line = $('.practice-tip',box);
+      if (line.textContent!==tip) line.textContent = tip;
+      explain(panel,detail,'story');
     });
-    for (const type of ['playing','canplay','seeked','pause','ended']) player.addEventListener(type, () => {
-      waiting.hidden = true;
-    });
-    player.addEventListener('error', () => { waiting.hidden = true; error.hidden = false; });
-    player.addEventListener('click', () => { if (!player.controls) toggle(); });
-    playControl.addEventListener('click',toggle);
-    range.addEventListener('input', () => { player.pause(); player.currentTime = Number(range.value); });
-    volume.addEventListener('click', () => { player.muted = !player.muted; });
-    fullscreen.hidden = !player.requestFullscreen && !player.webkitEnterFullscreen;
-    fullscreen.addEventListener('click', () => {
-      if (player.requestFullscreen) {
-        player.controls = true;
-        player.requestFullscreen().catch(() => { player.controls = false; });
-      } else player.webkitEnterFullscreen();
-    });
-    document.addEventListener('fullscreenchange', () => { player.controls = document.fullscreenElement === player; });
-    update();
-    status();
+    $('.practice-reset',box).addEventListener('click',reset);
+    if (pause) pauseCooking = pause;
+    reset();
   }
-  samples.forEach(configurePlayer);
 
-  let reel = 'train';
-  function pauseSample() {
-    for (const player of samples) player.pause();
-  }
-  function updateFilmNote() {
-    if (!dialogHost.contains($('.studio'))) return;
-    $('#description .rewrite').textContent = reel === 'window'
-      ? '点时间标记，对照字幕出现前、显示时和消失后的画面。字幕从第 0.5 秒显示到第 4 秒，片头和片尾都给画面留了空间。'
-      : film[frame].dataset.note;
-  }
-  function caseHash(id) {
-    return '#case-' + id + (id === 'cinepilot' && reel !== 'train' ? '/' + reel : '');
-  }
-  function selectReel(name, autoplay) {
-    stop();
-    reel = name;
-    for (const button of reelButtons) {
-      const chosen = button.dataset.reel === name;
-      button.setAttribute('aria-pressed', String(chosen));
-      if (chosen) $('.studio').setAttribute('aria-label', 'CinePilot · ' + button.textContent.trim());
+  // An intentionally small, local subset of MioBot's one-time reminder flow.
+  // Use UTC arithmetic on a shifted clock so a visitor's timezone never changes
+  // the Shanghai calendar day or the date/time form values.
+  function setupReminder(box, guide) {
+    const chat = $('.mio-chat',box);
+    const composer = $('.mio-compose',box);
+    const field = $('input',composer);
+    const options = $('.mio-options',box);
+    const plan = $('.mio-plan',box);
+    const ticket = $('.mio-ticket',box);
+    const edit = $('.mio-adjust',box);
+    const date = $('[type=date]',edit);
+    const time = $('[type=time]',edit);
+    const examples = ['明天提醒我整理访谈纪要','两分钟后提醒我喝水','每天提醒我开会'];
+    const now = () => Date.now() + 8 * 3600000;
+    const day = n => new Date(n).toISOString().slice(0,10);
+    const clock = n => new Date(n).toISOString().slice(11,16);
+    const dayName = n => day(n) === day(now()) ? '今天' : day(n) === day(now()+86400000) ? '明天' : day(n);
+    let pending, task;
+
+    function message(content, mine=false) {
+      const bubble = document.createElement('p');
+      if (mine) bubble.className = 'mine';
+      bubble.textContent = content;
+      chat.appendChild(bubble);
+      while (chat.children.length>4) chat.firstElementChild.remove();
+      chat.scrollTop = chat.scrollHeight;
     }
-    $('#train').hidden = reel !== 'train';
-    for (const player of samples) {
-      const on = player.closest('.original-film').id === name + '-film';
-      player.closest('.original-film').hidden = !on;
-      if (on && player.preload === 'none') player.preload = 'auto';
-      if (on && autoplay) player.play().catch(() => {});
+    function suggest(choices) {
+      options.replaceChildren();
+      for (const [label,text] of choices) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.textContent = label;
+        chip.addEventListener('click', () => {
+          if (pending) send(text);
+          else {
+            field.value = text;
+            field.focus({preventScroll:true});
+            guide('点发送试试，也可以自己改写这条消息。','对比“明天”“两分钟后”和“每天”三种说法，看助手如何区分时间不完整、一次性提醒和重复请求。');
+          }
+        });
+        options.appendChild(chip);
+      }
     }
-    if (preview.open && preview.dataset.project === 'cinepilot' && location.hash.startsWith('#case-cinepilot'))
-      history.replaceState(history.state, '', caseHash('cinepilot'));
-    updateFilmNote();
-  }
-  for (const button of reelButtons) button.addEventListener('click', () => selectReel(button.dataset.reel, true));
-  for (const player of samples) {
-    const cues = all('[data-start]', player.closest('.original-film'));
-    function highlightCue() {
-      const activeCue = cues.filter(b => +b.dataset.start <= player.currentTime).pop();
-      for (const b of cues) b.setAttribute('aria-pressed', String(b === activeCue));
+    function reset() {
+      pending = task = null;
+      chat.replaceChildren();
+      composer.hidden = false;
+      edit.hidden = plan.hidden = true;
+      field.value = examples[0];
+      field.placeholder = '输入一条提醒…';
+      suggest([['缺少时间',examples[0]],['两分钟后',examples[1]],['重复提醒',examples[2]]]);
+      message('要我什么时候提醒你，做什么事？');
+      guide('发送预填的消息，看看没写具体时间时，助手会怎么做。','先试一条时间不完整的指令，再试“两分钟后”。前者需要追问，后者可以直接进入安排。');
     }
-    highlightCue();
-    player.addEventListener('timeupdate', highlightCue);
-    player.addEventListener('seeked', highlightCue);
-    for (const b of cues) b.addEventListener('click', () => {
-      player.pause();
-      // Seek one frame past each boundary so that the new state is visible.
-      player.currentTime = +b.dataset.start + (+b.dataset.start ? .05 : 0);
+    function showTask(status, reply) {
+      task.status = status;
+      if (reply) message(reply);
+      composer.hidden = edit.hidden = true;
+      plan.hidden = false;
+      const ended = ['已取消','已送达'].includes(status);
+      const paused = status === '已暂停';
+      ticket.dataset.state = status;
+      $('strong',ticket).textContent = dayName(task.at)+' '+clock(task.at);
+      $('small',ticket).textContent = status;
+      $('p',ticket).textContent = task.body;
+      $('[data-controls]',box).hidden = ended;
+      $('[data-ended]',box).hidden = !ended;
+      $('[data-op=undo]',box).hidden = status!=='已取消';
+      $('[data-op=pause]',box).textContent = paused ? '恢复' : '暂停';
+      $('[data-op=preview]',box).disabled = paused;
+      if (paused) guide('已暂停。恢复后再模拟到点，或改到另一个时间。','暂停会保留提醒内容和时间，但阻止发送。只有主动恢复或重新确认之后，提醒才会生效。');
+      else if (ended) guide(status==='已送达' ? '已模拟送达。再试试每天重复的提醒。' : '已取消这条提醒。可撤销这次操作。','这里只在当前页面显示操作结果，不向系统、日历或其他设备发送通知。');
+      else guide('试试改时间或暂停提醒，也可以模拟到点看消息。','时间和内容都明确后，提醒才进入安排。修改时间需要再次确认，关闭编辑会保留原时间。');
+    }
+    function ask(text,why) {
+      message(text);
+      guide(why,'一次性提醒只接受明确时间。无法识别时保留问题供用户补充，避免把模糊说法变成错误的定时任务。');
+    }
+    function send(raw) {
+      const input = raw.trim();
+      if (!input) return;
+      message(input,true);
+      field.value = '';
+      if (/每[日天周月晚早]|工作日|重复|每隔|循环/.test(input)) {
+        ask('我现在只支持一次性提醒。可以改成“明天上午 9 点提醒我开会”。','这条没有创建。试试指定一天和具体时刻。');
+        return;
+      }
+      const parts = input.match(/^(.*?)(?:提醒我|叫我|通知我)(.+)$/);
+      if (parts) {
+        // “提醒我明天九点开会” and “明天九点提醒我开会” both carry a time.
+        if (!parts[1].trim()) {
+          const after = parts[2].trim().match(/^((?:今天|明天|后天|今早|明早|今晚|明晚)?(?:上午|下午|中午|早上|晚上)?\s*(?:[0-9]{1,2}[:：][0-9]{2}|[一二两三四五六七八九十0-9]{1,2}点(?:半|[0-9]{1,2}分)?|[一二两三五十0-9]{1,4}(?:分钟|小时)后)|明天|后天|今天)[，,\s]*(.+)$/);
+          if (after) { parts[1]=after[1]; parts[2]=after[2]; }
+        }
+        pending = {body:parts[2].replace(/[。！!]+$/,'').trim(), offset:0};
+      }
+      if (!pending || !pending.body) {
+        ask('试试“明天 9:00 提醒我整理纪要”。','用“时间 + 提醒我 + 内容”给助手发消息。');
+        return;
+      }
+      const when = (parts ? parts[1] : input).replace(/\s+/g,'').replace(/[，。！,!吧]+$/,'').replace(/^(请|麻烦|帮我|请你)+/,'');
+      if (when.includes('后天')) pending.offset=2;
+      else if (/明[天早晚]/.test(when)) pending.offset=1;
+      else if (/今[天早晚]/.test(when)) pending.offset=0;
+      const delay = when.match(/^([0-9]{1,4}|一|两|二|三|五|十)(分钟|小时)后$/);
+      const stamp = when.match(/^(?:今天|明天|后天|今|明)?(上午|下午|早上|早|晚|晚上|中午)?([0-9]{1,2}|[一二两三四五六七八九十]|十一|十二)(?:[:：]([0-9]{2})|点(半|[0-9]{1,2}分?)?)$/);
+      const number = v => ({一:1,两:2,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10,十一:11,十二:12}[v] ?? Number(v));
+      let at;
+      if (delay && number(delay[1])>0) at=now()+number(delay[1])*(delay[2]==='分钟'?60000:3600000);
+      if (stamp) {
+        let hour = number(stamp[2]);
+        const minute = stamp[4]==='半' ? 30 : Number((stamp[3]||stamp[4]||'0').replace('分',''));
+        if (/下午|晚|中午/.test(stamp[1]) && hour<12) hour+=12;
+        if (hour<24 && minute<60) at = Date.parse(day(now())+'T00:00:00Z')+pending.offset*86400000+(hour*60+minute)*60000;
+      }
+      if (!at || at<=now()) {
+        const prefix = ['今天','明天','后天'][pending.offset];
+        const choices = pending.offset ? ['09:00','14:30','20:50'] : ['明天 09:00','明天 14:30','明天 20:50'];
+        suggest(choices.map(t=>[t,t]));
+        field.placeholder = '补充时间，如明天 09:00';
+        ask(at ? '这个时间已经过了。换个时间吧。' : (pending.offset ? prefix+'几点提醒你？' : '想让我哪天、几点提醒你？'),'选一个时间，或直接输入具体时刻。');
+        return;
+      }
+      task = {body:pending.body,at};
+      pending = null;
+      showTask('待提醒','好的，这条已放进「我的安排」。');
+    }
+    composer.addEventListener('submit',event=>{event.preventDefault();send(field.value);});
+    plan.addEventListener('click',event=>{
+      switch (event.target.closest('[data-op]')?.dataset.op) {
+        case 'edit':
+          date.min=day(now()); date.value=day(task.at); time.value=clock(task.at);
+          $('[data-controls]',box).hidden = true;
+          edit.hidden=false;
+          guide('选好日期和时间后确认。当前提醒在确认前保持不变。','修改时间时保留原记录。只有确认了新的日期和时间，才会更新任务。');
+          break;
+        case 'discard':showTask(task.status);break;
+        case 'pause':showTask(task.status==='已暂停'?'待提醒':'已暂停');break;
+        case 'preview':if(task.status==='待提醒') showTask('已送达','模拟提醒 · '+task.body);break;
+        case 'cancel':task.previous=task.status;showTask('已取消');break;
+        case 'undo':showTask(task.previous);break;
+        case 'another':reset();break;
+      }
     });
+    edit.addEventListener('submit',event=>{
+      event.preventDefault();
+      const at = Date.parse(date.value+'T'+time.value+':00Z');
+      if (!Number.isFinite(at)||at<=now()) {
+        guide('请选择未来的时间。原提醒尚未更改。','不能把已过去的时间作为新的提醒时刻。');
+        return;
+      }
+      task.at=at;
+      showTask('待提醒','已改到'+dayName(at)+' '+clock(at)+'。');
+    });
+    return {reset};
   }
+
+  function setupWorkbench(box, guide) {
+    const options = {
+      flag: {rule:'保留信息不全的待办，缺失的字段一律标记为“待确认”。',criteria:'导出两条待办。第二条的负责人和截止日显示“待确认”，不能沿用上一条的信息。'},
+      hold: {rule:'仅导出信息完整的待办。缺少负责人或截止日的条目单独暂存。',criteria:'只导出小林的原型任务。登录页文案出现在待确认区，补齐信息后才能导出。'}
+    };
+    const decision = $('.pm-decide',box);
+    const review = $('.pm-review',box);
+    const done = $('.pm-done',box);
+    const choices = all('[data-policy]',box);
+    const checks = all('[type=checkbox]',box);
+    const field = $('textarea',box);
+    const action = name => $('[data-pm='+name+']',box);
+    let policy, drafts, approved;
+    function show(step) {
+      decision.hidden=step!==0;
+      review.hidden=step!==1;
+      done.hidden=step!==2;
+      $('.pm-rail',box).classList.toggle('advanced',step===2);
+    }
+    function choose(key) {
+      policy = key;
+      approved = null;
+      checks.forEach(c=>c.checked=false);
+      for(const b of choices) b.setAttribute('aria-pressed',String(b.dataset.policy===key));
+      $('.pm-unknown',box).hidden=key==='hold';
+      $('.pm-preview p',box).hidden=key!=='hold';
+      for(const span of all('.pm-unknown span',box)) span.textContent=key ? '待确认' : '—';
+      $('.pm-act small',box).textContent=key ? '预览已更新' : '1 项决策待确认';
+      if (!key) guide('选一条处理规则，看看第二条待办会去哪。','原话里有两件事，但只有一条写了负责人和截止日。先明确怎么处理缺失信息，再验收需求文档。');
+      else guide(key==='flag'?'两条都保留。可以对照另一种方案，或进入验收。':'只导出一条。另一条暂存，补齐后再处理。',options[key].rule);
+    }
+    function reset() { drafts = {}; show(0);choose(null); }
+    for (const b of choices) b.addEventListener('click',()=>choose(b.dataset.policy));
+    action('report').addEventListener('click',()=>{
+      if (!policy) {
+        guide('还差一个决定。请先选定第二条待办的处理规则。','仍有未解决的决策时，流程会停在 PRD 体检阶段。');
+        choices[0].focus({preventScroll:true});
+        return;
+      }
+      show(1);
+      $('.pm-rule',box).textContent=options[policy].rule;
+      field.value = drafts[policy] ?? options[policy].criteria;
+      guide('可以改写验收标准。核对两项内容后，亲自确认。','选定的产品规则已写入需求草稿。改写后要重新确认标准，防止沿用旧版本的验收结果。');
+    });
+    function showReviewProgress() {
+      const open = checks.filter(c=>!c.checked).length;
+      const message = !field.value.trim() ? '请写下可以核对的验收标准。'
+        : open ? '还有 '+open+' 项待核对。修改标准后，请重新确认。' : '两项已核对。确认后可以下载这份需求文档。';
+      guide(message,'选定的规则和验收标准将一起写入本次 PRD。修改验收标准后，需要重新确认标准。');
+    }
+    for (const check of checks) check.addEventListener('change',showReviewProgress);
+    field.addEventListener('input',()=>{
+      drafts[policy]=field.value;
+      checks[1].checked=false;
+      showReviewProgress();
+    });
+    action('back').addEventListener('click',()=>{show(0);choose(policy);});
+    action('approve').addEventListener('click',()=>{
+      if (!field.value.trim()) {
+        guide('请写下可以核对的验收标准。','没有可检查的标准，无法判断当前阶段是否通过。');
+        field.focus({preventScroll:true});
+        return;
+      }
+      const remaining = checks.filter(c=>!c.checked);
+      if (remaining.length) {
+        guide('还有 '+remaining.length+' 项未核对，确认后再进入下一阶段。','即使文档已经生成，流程也会等待你核对实际结果。');
+        remaining[0].focus({preventScroll:true});
+        return;
+      }
+      approved = {rule:options[policy].rule,criteria:field.value.trim()};
+      $('.pm-result',box).textContent=approved.rule;
+      $('.pm-criteria',box).textContent=approved.criteria;
+      show(2);
+      guide('已进入技术适配。可以下载刚刚确认的 PRD，或返回改稿。','本次验收只覆盖示例需求。返回修改会重新打开 PRD 体检，原先的勾选随之失效。');
+    });
+    action('revise').addEventListener('click',()=>{show(0);choose(policy);});
+    action('download').addEventListener('click',()=>{
+      if (!approved) return;
+      const doc = ['# 访谈纪要助手 · PRD','作品集本地练习 · 已确认需求，下一阶段为技术适配。','## 目标','帮助访谈人员把原话整理成有负责人和截止日的待办。','## 输入示例',$('.pm-quote',box).textContent,'## 处理规则',approved.rule,'## 待办预览','- 交新版原型 · 小林 · 周五',policy==='hold'?'- 待确认区 · 修改登录页文案':'- 修改登录页文案 · 待确认 · 待确认','## 验收标准',approved.criteria.split(/\r?\n/).map(line=>'    '+line).join('\n')].join('\n\n');
+      const file = URL.createObjectURL(new Blob([doc+'\n'],{type:'text/markdown;charset=utf-8'}));
+      const anchor = document.createElement('a');
+      anchor.href = file;
+      anchor.download = '访谈纪要助手-PRD.md';
+      box.append(anchor); anchor.click(); anchor.remove();
+      setTimeout(()=>URL.revokeObjectURL(file),30000);
+    });
+    return {reset};
+  }
+
+  // Single order on night 2, prepped perfectly, no upgrades, wages or damage.
+  // Keep cooking/manual timing local. The game's ServiceVerdict judges and settles it.
+  function setupKitchen(box,guide) {
+    const scene = $('.grill-scene',box);
+    const food = $('.grill-food',box);
+    const plate = $('.grill-plate',box);
+    const caption = $('.grill-caption',box);
+    const slider = $('#roast-heat',box);
+    const flip = $('[data-cook=flip]',box);
+    const auto = $('[data-cook=heat]',box);
+    const back = $('[data-cook=back]',box);
+    const cook = $('.grill-cook',box);
+    const serve = $('.grill-serve',box);
+    const bill = $('.grill-bill',box);
+    const times = all('[data-wait]',box);
+    const qualityName = {perfect:'两面金黄',good:'烤熟了',poor:'火候欠佳'};
+    const stage = value => value<30 ? '偏生' : value<48 ? '已熟' : value<=79 ? '金黄' : value<=105 ? '偏老' : '焦糊';
+    let sides, face, wait, grade, last, raf=0;
+    function pause() {
+      cancelAnimationFrame(raf);
+      raf=0;
+      auto.textContent='自动升温';
+    }
+    function renderHeat() {
+      const n = +slider.value;
+      sides[face]=n;
+      const desc = stage(n);
+      $('.grill-cook strong',box).textContent = face?'第二面':'第一面';
+      $('output',box).textContent=n+' · '+desc;
+      slider.setAttribute('aria-valuetext',n+'，'+desc);
+      food.children[1].style.opacity=Math.min(1,Math.max(0,(n-10)/50));
+      food.children[2].style.opacity=Math.min(1,Math.max(0,(n-79)/28));
+      caption.textContent=face?'第一面 '+sides[0]+' · '+stage(sides[0])+'　/　第二面 '+n+' · '+desc:'第一面 · '+desc;
+      flip.textContent=face?'起锅':'翻面';
+      back.hidden=!face;
+      const verb=face?'起锅':'翻面';
+      guide(n<48 ? '拖动滑块或自动升温，到金黄色区间再'+verb+'。' : n<=79?'火候正好，现在可以'+verb+'了。':'火候过了。拖回金黄区，或继续看客人如何评价。',face ? '两面都在 48 到 79 之间才算完美。哪怕只有一面烤焦，也会影响整份菜的评价。':'可以自己调火候，也可以按自动升温，趁指针进入金色区间时翻面。两面的火候会分别记录。');
+    }
+    function start() {
+      pause();
+      sides=[20,20]; face=0; slider.value=20;
+      cook.hidden=food.hidden=false;
+      plate.hidden=serve.hidden=bill.hidden=true;
+      scene.classList.remove('plated');
+      renderHeat();
+    }
+    function selectTime(seconds) {
+      wait=seconds;
+      for (const t of times) t.setAttribute('aria-pressed',String(Number(t.dataset.wait)===seconds));
+      guide('选择上菜时间，再结账。等得越久，客人的耐心越少。','本次练习把客人的耐心设为 60 秒。等到一半时，小费减半。只剩四分之一时，客人不再给小费。');
+    }
+    function toServe(seconds) {
+      pause();
+      const low=Math.min(...sides), high=Math.max(...sides);
+      grade=low>=48 && high<=79 ? 'perfect' : low>=30 && high<=105 ? 'good' : 'poor';
+      serve.hidden=plate.hidden=false;
+      cook.hidden=food.hidden=bill.hidden=true;
+      scene.classList.add('plated');
+      caption.textContent=qualityName[grade]+' · 两面火候 '+sides.join(' / ');
+      selectTime(seconds);
+    }
+    function settle() {
+      const ticket={recipe:'ribs',id:1,patron:2,status:'served',patience:60,time:60-wait,servedQuality:grade};
+      const {text} = window.ServiceVerdict.rateTicket(ticket,{quality:grade});
+      const base={perfect:6,good:2,poor:0}[grade];
+      const tip=ticket.ratingMood==='furious'?0:ticket.ratingMood==='impatient'?Math.floor(base/2):base;
+      const shift={tickets:[ticket],earnings:24+tip,damage:0};
+      const result=window.ServiceVerdict.settle({day:2,coins:200+shift.earnings},shift);
+      const net=result.netBeforeWages;
+      const signed=value=>(value>0?'+':'')+value;
+      serve.hidden=true;
+      bill.hidden=false;
+      caption.textContent='“'+text+'”';
+      $('.grill-data strong',bill).textContent=result.label;
+      $('.grill-data b',bill).textContent='满意度 '+result.score+' / 100';
+      const cols=all('dd',bill);
+      cols[1].textContent=signed(tip);
+      all('dt',bill)[2].textContent=result.penalty?'赔付':'奖金';
+      cols[2].textContent=signed(result.bonus-result.penalty);
+      cols[3].textContent=signed(net);
+      const delta=last==null?'':net===last?'和上次持平。':('比上次'+(net>last?'多赚 ':'少赚 ')+Math.abs(net-last)+'。');
+      guide('净收益 '+net+' 铜钱。'+delta+'换个上菜时间再比一次。',qualityName[grade]+'，客人等了 '+wait+' 秒。'+(result.penalty?'满意度低于 60，账本扣除了差评赔付。':result.score>=80?'全单送达，满意度达到 80，获得额外奖金。':'达到 60 分的合格线，获得基础奖金。'));
+      last=net;
+    }
+    slider.addEventListener('input',()=>{pause();renderHeat();});
+    auto.addEventListener('click',()=>{
+      if (raf) {pause();return;}
+      const from=+slider.value>=120?0:+slider.value;
+      const startTime=performance.now();
+      auto.textContent='暂停升温';
+      function advance(t) {
+        if (document.hidden || !box.getClientRects().length || cook.hidden) {pause();return;}
+        const n=Math.min(120,Math.floor(from+(t-startTime)*.016));
+        if (n!==+slider.value) {slider.value=n;renderHeat();}
+        if (n===120) pause();
+        else raf=requestAnimationFrame(advance);
+      }
+      raf=requestAnimationFrame(advance);
+    });
+    flip.addEventListener('click',()=>{
+      pause();
+      if(sides[face]<23) {
+        guide('这面还太生。拖动滑块至少到 23，金黄区从 48 开始。','和游戏一样，火候太低时要继续加热，不能直接翻面或起锅。');
+        slider.focus({preventScroll:true});
+        return;
+      }
+      if(face===1) {toServe(10);return;}
+      face=1; slider.value=sides[1];renderHeat();
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches) food.animate([{scale:'1 1'},{scale:'1 .08',translate:'0 -35%'},{scale:'1 1'}],{duration:320});
+      slider.focus({preventScroll:true});
+    });
+    back.addEventListener('click',()=>{pause();face=0;slider.value=sides[0];renderHeat();});
+    for(const t of times) t.addEventListener('click',()=>selectTime(+t.dataset.wait));
+    $('[data-cook=serve]',box).addEventListener('click',settle);
+    $('[data-cook=compare]',box).addEventListener('click',()=>toServe(wait));
+    for(const b of all('[data-cook=retry]',box)) b.addEventListener('click',start);
+    return {reset(){last=null;start();},pause};
+  }
+  setupPractice('miobot',setupReminder);
+  setupPractice('aipm',setupWorkbench);
+  setupPractice('duskbell',setupKitchen);
+
+  function updateFilmNote() {
+    if (dialogHost.contains($('.studio'))) $('#description .rewrite').textContent = film[frame].dataset.note;
+  }
+  function caseHash(id) { return '#case-' + id; }
 
   all('.case-teaser').forEach(link => link.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -688,9 +981,7 @@
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       event.preventDefault();
-      const [id, clip] = link.hash.substring(6).split('/');
-      if (clip) selectReel(clip,false);
-      if (tourControls.has(id)) tourControls.get(id)({miobot:1, aipm:2, duskbell:3}[id]);
+      const id = link.hash.substring(6);
       openPreview($('#' + id));
     });
   });
@@ -769,7 +1060,7 @@
       return;
     }
     if (preview.open) {
-      if (event.target.closest('video, .strips, .track, input')) return;
+      if (event.target.closest('.strips, .track, input, textarea')) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey) return;
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
@@ -826,7 +1117,7 @@
       if (preview.open) preview.close();
       return;
     }
-    const [hash, sample] = location.hash.split('/');
+    const [hash] = location.hash.split('/');
     const prior = $('#prior-case').content.firstElementChild;
     if (hash === '#case-' + prior.id) {
       slides = [prior];
@@ -837,7 +1128,6 @@
       return;
     }
     const chosen = cards.find(item => '#case-' + item.id === hash);
-    if (chosen?.id === 'cinepilot') selectReel(sample === 'window' ? sample : 'train', false);
     if (!chosen) return;
     if (chosen.hidden) filterWorks('all');
     ($('.study', chosen) || $('.stage', chosen)).focus({preventScroll: true});

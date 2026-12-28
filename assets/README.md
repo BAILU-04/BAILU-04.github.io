@@ -19,11 +19,12 @@
 - 本站的品牌标记由内嵌矢量路径绘制。
 - [Mosslume 对话界面](https://github.com/BAILU-04/Mosslume/blob/main/docs/media/mosslume-conversation-0.6.2.webp)来自本地原型，示例对白为离线展示。
 
-## 案例封面和项目原片
+## 互动练习
 
-- [海岸列车](film/coast.webp)是为作品集制作的四张 AI 静态分镜，首镜用于 CinePilot 封面。逐镜文字仅在本页预览。
-- [午后的窗边](film/window.mp4)是 CinePilot 项目原片，1920 × 1080，5 秒，字幕时间和导出过程见[验证记录](https://github.com/BAILU-04/CinePilot/blob/main/docs/verification.md)。
-- 网页内嵌播放使用等时长的小体积副本，点击「CinePilot 项目原片」可打开原始文件。剪辑台和节点画布使用实机截图。
+- [海岸列车](film/coast.webp)为既有的四幅 AI 静态分镜。作品集只展示这一段，逐镜文字仅在本页预览。
+- [MioBot 图标](https://github.com/BAILU-04/MioBot/blob/main/public/app-icon.png)缩小为 `mio-icon.webp`。本地提醒练习依据[一次性提醒的规则](https://github.com/BAILU-04/MioBot/blob/main/docs/FEATURES.md)编写，支持部分时间表达。
+- [工作台标记](https://github.com/BAILU-04/AIPM-Workbench/blob/main/docs/assets/mark.svg)保存在 `workbench.svg`。练习使用示例访谈，选取第 0 阶段的范围决策和人工检查，参考[开发流程说明](https://github.com/BAILU-04/AIPM-Workbench/blob/main/docs/EVIDENCE.md)。
+- `grill/` 中的炉台、肋排三种火候和装盘素材直接来自[暮钟食堂游戏美术目录](https://github.com/BAILU-04/duskbell-tavern/tree/main/game/art)。[评价与结算模块](https://github.com/BAILU-04/duskbell-tavern/blob/main/game/service-verdict.js)沿用原版，见[项目许可](grill/LICENSE.txt)。本页练习以第 2 夜的一桌客人为例，固定备菜质量和 60 秒耐心值，用滑块控制火候，保留两面判定、小费与结算规则。
 
 ## 实机导览
 

@@ -6,12 +6,12 @@
 
 | 案例 | 体验方式 |
 | --- | --- |
-| [CinePilot](https://bailu-04.github.io/#case-cinepilot) | 跟着《海岸列车》的逐镜提示试改字幕、预览和恢复原句。打开[《午后的窗边》](https://bailu-04.github.io/#case-cinepilot/window)，定位到字幕出现和消失的时刻。 |
-| [MioBot](https://bailu-04.github.io/#case-miobot) | 从桌面端的记忆卡片切到手机，查看同一位助手的偏好、提醒和重连后的对话。 |
-| [AIPM Workbench](https://bailu-04.github.io/#case-aipm) | 从产品开发入口查看「访谈纪要助手」的六个阶段，或进入 Blueprint 浏览组件和使用引导。 |
-| [暮钟食堂](https://bailu-04.github.io/#case-duskbell) | 对照第 2 夜和第 4 夜的顾客评价与打烊账本。也可以[在线试玩](https://bailu-04.github.io/duskbell-tavern/)。 |
+| [CinePilot](https://bailu-04.github.io/#case-cinepilot) | 在《海岸列车》的四镜分镜上逐句改稿，预览整段，也能单独恢复某一句。 |
+| [MioBot](https://bailu-04.github.io/#case-miobot) | 用对话设一次性提醒，补充时间、改期、暂停，模拟到点收消息。 |
+| [AIPM Workbench](https://bailu-04.github.io/#case-aipm) | 处理访谈里的信息缺口，核对待办、改写验收标准，下载自己的 PRD。 |
+| [暮钟食堂](https://bailu-04.github.io/#case-duskbell) | 调节肋排两面的火候，选择上菜时间，比较评分与净收益。也可以[试玩完整游戏](https://bailu-04.github.io/duskbell-tavern/)。 |
 
-《海岸列车》的字幕改动仅在本页预览。其余三个项目使用各自仓库的实机截图。点击画面中的标记或下方按钮即可继续，选择「完整截图」可以查看当前界面的无标记版本。导览不会调用模型、发送提醒或修改游戏存档。
+四个练习都在浏览器中运行。输入和选择只保留到刷新前，不发送系统提醒、不调用模型，也不改写游戏存档。AIPM 提供 Markdown 文档下载。后三个项目的详情页中还可切到「实机导览」，核对真实界面。
 
 每篇设计笔记都有图解、验证方法和对应的案例入口。快捷搜索可查找项目、工具和笔记正文。
 

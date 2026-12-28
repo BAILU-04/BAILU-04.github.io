@@ -255,7 +255,7 @@ h1 { font-size: clamp(54px,5.65vw,81px); letter-spacing: .01em; margin: 19px 0 1
 .demo-selector button:hover { color:var(--accent) }
 .demo-selector [aria-pressed=true] { color:var(--accent); background:var(--surface); box-shadow:0 2px 6px #11203b11,0 0 0 1px #22336509 }
 .film-guide { display:flex; align-items:center; justify-content:space-between; margin:0 3.5% 2.6%; padding:9px 10px 9px 14px; gap:12px; border-radius:12px; background:var(--raised) }
-.film-guide p,.cue-tip,.tour-copy p { font-size:clamp(13px,2.5cqi,15px); line-height:1.6; color:var(--secondary); text-wrap:pretty }
+.film-guide p,.tour-copy p { font-size:clamp(13px,2.5cqi,15px); line-height:1.6; color:var(--secondary); text-wrap:pretty }
 .film-guide p { font-size:clamp(12px,2.35cqi,14px) }
 #try-line,.tour-next { flex:none; border-radius:9px; background:var(--accent); color:var(--page); font-size:14px; font-weight:580; min-height:36px; padding:0 14px }
 #restore-line { margin-left:4px; color:var(--accent); font-weight:580; text-decoration:underline; text-underline-offset:3px }
@@ -356,51 +356,164 @@ h1 { font-size: clamp(54px,5.65vw,81px); letter-spacing: .01em; margin: 19px 0 1
   #full-size { font-size:12px }
 }
 
-.reel-selector { display:flex; justify-content:space-evenly; color:var(--secondary); border-top:1px solid var(--line) }
-.reel-selector button { display:flex; align-items:center; gap:6px; font-size:14px; min-height:47px; font-weight:550; border-bottom:2px solid transparent }
-.reel-selector button span { font-size:12px; font-weight:450 }
-.reel-selector .icon { width:14px }
-.reel-selector button[aria-pressed=true] { border-bottom-color:var(--accent); color:var(--accent) }
-.reel-selector button:hover { color:var(--accent) }
-.original-film { border-radius:20px 20px 0 0; overflow:hidden }
-.original-film video { width:100%; height:auto; aspect-ratio:16/9; background:#0d0d0e; display:block; object-fit:contain }
-.original-film video:focus-visible { outline-offset:-4px }
-.chapters,.clip-heading,.cues,.cues button { display:flex; align-items:center }
-.chapters { flex-direction:column; align-items:stretch; gap:2cqi; padding:2.4cqi 3.5cqi 3.4cqi; justify-content:space-evenly; min-height:max(130px,25.3cqi) }
-.clip-heading { justify-content:space-between; line-height:1.3 }
-.clip-heading .master,.clip-heading strong { display:block }
-.clip-heading .master { font-weight:540; font-size:clamp(11px,2.3cqi,14px); color:var(--accent); display:inline-flex; align-items:center; gap:3px; min-height:24px }
-.clip-heading .master:hover { text-decoration:underline }
-.player { position:relative }
-.buffering { position:absolute; top:9px; left:9px; color:white; background:#0b1321c9; border-radius:9px; font-size:12px; padding:4px 9px; pointer-events:none }
-.clip-heading strong { font-size:clamp(17px,3.5cqi,22px); margin-top:5px }
-.chapters .case-teaser { position:static; text-shadow:none; color:var(--accent); background:var(--soft); width:max-content; border:0 }
-.chapters .case-teaser:focus-visible { outline-color:var(--accent) }
-.cues { gap:1.5cqi }
-.cues button { justify-content:center; flex:1; background:var(--raised); color:var(--secondary); padding:1.5cqi .8cqi; gap:1.4cqi; min-height:40px; border-radius:10px; font-size:clamp(12px,2.3cqi,14px) }
-.cues [aria-pressed=true] { background:var(--soft); color:var(--accent); font-weight:580 }
-.cues button:hover { box-shadow:0 0 0 1px var(--accent) inset }
-.cues span { font:500 .94em var(--mono) }
-@container(max-width:475px) {
-  .reel-selector button { min-height:42px; font-size:12px; gap:3px }
-  .reel-selector button span { font-size:11px }
-  .reel-selector .icon { width:12px }
-  .cues button { flex-direction:column }
+/* All three exercises use the same outside controls as the subtitle editor. */
+.studio { display:flow-root }
+.practice-head,.practice-reset,.practice-guide,.hands button,.pm-path,.pm-rail,.pm-act,
+.mio-agent,.mio-command,.mio-ticket>div,.mio-options,.mio-tools,.grill-data,.grill-buttons,.grill-badges {
+  display:flex; align-items:center; gap:8px;
 }
-@container(max-width:355px) {
-  .reel-selector button span { display:none }
+.experience { min-width:0; container-type:inline-size }
+.hands { --pad:clamp(13px,4cqi,25px); border-radius:20px; background:var(--surface); box-shadow:0 20px 44px -17px #14233824,0 2px 8px #1516260a,0 0 0 1px var(--line); font-size:clamp(13px,2.55cqi,15px); line-height:1.55 }
+#demo-dialog .hands { box-shadow:0 0 0 1px var(--line),0 5px 18px #10173709 }
+.practice-head { padding:10px var(--pad); min-height:clamp(56px,11cqi,66px); gap:3cqi }
+.practice-head strong { font-size:clamp(16px,3.25cqi,20px); font-weight:650; margin-right:auto; line-height:1.35 }
+.hands button { font-weight:560; border-radius:10px; min-height:37px; justify-content:center; padding:5px 12px; transition:background .15s,color .15s,box-shadow .15s }
+.hands button:active:not(:disabled) { transform:translateY(1px) }
+.hands button:hover:not(:disabled) { box-shadow:0 0 0 1px currentColor inset }
+.hands button:focus-visible,.hands :is(input,textarea):focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+.hands button .icon { width:16px; height:16px }
+.hands .practice-reset { color:var(--secondary); font-size:13px; gap:5px; padding-inline:3px }
+.hands .practice-reset:hover:not(:disabled) { color:var(--accent); box-shadow:none }
+.hands .case-teaser { position:static; color:var(--accent); background:var(--soft); text-shadow:none; border:0; padding:0 12px; height:33px; gap:4px; line-height:1; white-space:nowrap }
+.hands .case-teaser:hover { text-decoration:underline }
+.hands .case-teaser:focus-visible { outline-color:var(--accent) }
+.practice-guide { padding:14px var(--pad) 17px; align-items:baseline; border-top:1px solid var(--line); gap:10px }
+.practice-guide span { color:var(--accent); flex:none; font-size:12px; font-weight:600; padding:2px 7px; border-radius:6px; background:var(--soft) }
+.practice-tip { color:var(--secondary); text-wrap:pretty; font-size:clamp(13px,2.35cqi,14px) }
+.hands .go { background:var(--accent); color:var(--page); padding-inline:16px; flex:none }
+.hands :is(input,textarea) { min-width:0; display:block; max-width:100% }
+.hands small { font-size:12px }
+.hands h3 { font-size:clamp(17px,3.5cqi,22px); line-height:1.4; margin:0 }
+
+/* MioBot follows the violet chat and pink schedule views in the mobile client. */
+.mio-room { --violet:#6747ab; --paper:white; --border:#e5dff0; --wash:#ebe4fa; --agent:#342752; --muted:#695e81; background:linear-gradient(130deg,#ece6fb,#f7f7ff); padding:var(--pad); color:var(--agent) }
+[data-theme=dark] .mio-room { --violet:#bfa7ff; --paper:#2d2843; --border:#483f64; --wash:#453565; --agent:#f3efff; --muted:#c0b6d4; background:linear-gradient(135deg,#211c37,#1f1e35) }
+.mio-agent { gap:11px }
+.mio-agent img { width:clamp(32px,7.4cqi,44px); height:auto; border-radius:29%; background:#fff; box-shadow:0 3px 10px #2a1a5b13 }
+.mio-agent strong { font-size:1.12em; display:block }
+.mio-agent small { display:block; color:var(--muted) }
+.mio-chat { display:flex; flex-direction:column; gap:10px; padding:4cqi 0; max-height:208px; overflow:auto; overscroll-behavior:contain }
+.mio-chat p { padding:10px 14px; border-radius:15px 15px 15px 3px; background:var(--paper); border:1px solid var(--border); max-width:91%; width:fit-content; overflow-wrap:anywhere; color:var(--agent) }
+.mio-chat .mine { margin-left:auto; background:var(--wash); border-radius:15px 15px 3px 15px }
+.mio-chat:has(p:only-child) { min-height:clamp(124px,27cqi,155px) }
+.mio-options { gap:6px; margin-bottom:11px; flex-wrap:wrap }
+.mio-options button,.mio-tools button:not(.go) { min-height:33px; background:var(--paper); color:var(--violet); border:1px solid var(--border); font-size:clamp(12px,2.4cqi,14px); padding:4px 10px }
+.mio-options button { border-radius:20px }
+.mio-command { padding:7px 7px 7px 14px; gap:7px; background:var(--paper); border-radius:16px; box-shadow:0 4px 16px #3920690c,0 0 0 1px var(--border) }
+.mio-command:focus-within { box-shadow:0 0 0 2px var(--violet) }
+.mio-command input { flex:1; font-size:16px; height:37px; color:var(--agent); width:0 }
+.mio-command input:focus-visible { outline:none }
+.mio-room button.go { background:#7046b5; color:white; gap:5px }
+.mio-ticket { background:linear-gradient(120deg,#f6bbcf,#efa3c3); padding:3cqi 4cqi; color:#4a1738; border-radius:16px; overflow-wrap:anywhere }
+.mio-ticket strong { font-size:clamp(18px,4cqi,25px); font-variant-numeric:tabular-nums; letter-spacing:-.015em }
+.mio-ticket small { background:#ffffff82; padding:2px 8px; border-radius:20px; font-weight:590 }
+.mio-ticket>div { justify-content:space-between; flex-wrap:wrap }
+.mio-ticket[data-state="已暂停"],.mio-ticket[data-state="已取消"] { background:var(--wash); color:var(--muted) }
+.mio-ticket[data-state="已暂停"] small,.mio-ticket[data-state="已取消"] small { background:var(--paper) }
+.mio-ticket[data-state="已送达"] { background:#d1f4ea; color:#17513f }
+.mio-tools { flex-wrap:wrap; margin-top:12px }
+.mio-tools .go { margin-left:auto }
+.mio-adjust { display:grid; grid-template-columns:1.3fr 1fr; gap:8px; margin-top:8px }
+.mio-adjust label { font-size:13px; min-width:0 }
+.mio-adjust input { width:100%; font-size:15px; background:var(--paper); color:var(--agent); border:1px solid var(--border); border-radius:8px; padding:5px; min-height:38px }
+.mio-adjust .mio-tools { grid-column:1/-1; margin:0 }
+
+/* Workbench uses the dark product workspace rather than a scaled desktop. */
+.pm-workspace { color:#f7f7fa; background:#1b1c20; padding:3.8cqi var(--pad) var(--pad); color-scheme:dark; --pm-muted:#b8bbc6 }
+.pm-path { color:var(--pm-muted); font-size:clamp(12px,2.5cqi,14px); font-weight:530 }
+.pm-path span { color:#8b8d99 }
+.pm-path img { width:22px; height:22px; outline:1px solid #fff3; border-radius:6px }
+.pm-rail { font-size:clamp(11px,2.15cqi,13px); color:#aeb1bd; gap:3cqi; border-bottom:1px solid #ffffff1d; margin:2cqi 0 3cqi; white-space:nowrap; overflow:hidden }
+.pm-rail>* { padding:5px 0 8px; border-bottom:2px solid transparent; font-weight:500; flex:none }
+.pm-rail:not(.advanced) b,.pm-rail.advanced span:first-of-type { color:white; border-bottom-color:currentColor }
+.pm-rail.advanced b { color:#85dfbf }
+.pm-workspace :is(button,input,textarea):focus-visible { outline-color:#a3c5ff }
+.pm-quote,.pm-rule { color:#c8cbd7; margin:6px 0 14px; text-wrap:pretty }
+.pm-picks { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+.pm-picks button { font-size:clamp(12px,2.55cqi,15px); padding:6px 3px; border-radius:8px; background:#292a30; box-shadow:0 0 0 1px inset #404149; min-height:40px }
+.pm-picks button[aria-pressed=true] { color:#e0eaff; background:#253758; box-shadow:0 0 0 1px inset #9fbfff }
+.pm-picks button[aria-pressed=true]::before { content:'✓'; font-weight:700; color:#abcaff }
+.pm-preview,.pm-document { margin:13px 0; padding:3px 3cqi; border:1px solid #3a3c43; border-radius:10px; background:#222328; font-size:clamp(12px,2.4cqi,14px) }
+.pm-preview>div { display:grid; align-items:center; grid-template-columns:minmax(0,1.6fr) 1fr .8fr; gap:5px; padding-block:7px }
+.pm-preview>div+div,.pm-preview p { border-top:1px solid #34353c }
+.pm-preview div:first-child,.pm-act small { color:var(--pm-muted) }
+.pm-preview b { font-weight:500 }
+.pm-unknown span,.pm-preview p { color:#ffd29f }
+.pm-preview p { padding-block:7px }
+.pm-act { margin-top:3cqi; justify-content:space-between }
+.pm-act button { padding-inline:3px }
+.pm-act button.go { background:#f2f4fa; color:#18191f; border-radius:8px; padding-inline:12px }
+.pm-field { display:block; font-size:13px; color:#c8cbd7 }
+.pm-field textarea { margin:7px 0 10px; width:100%; padding:9px 12px; resize:vertical; border-radius:9px; border:1px solid #4d4e57; min-height:84px; background:#27282f; color:white; font-size:16px; line-height:1.45 }
+.pm-checks { display:grid; font-size:14px }
+.pm-checks label { display:flex; align-items:center; gap:10px; min-height:34px; cursor:pointer }
+.pm-checks input { margin:0; width:17px; height:17px; accent-color:#bdd2ff; cursor:pointer }
+.pm-review small { color:var(--pm-muted); font:13px var(--mono) }
+.pm-document { padding:3cqi }
+.pm-document p { margin-top:9px; color:#d2d3dd; word-break:break-word; white-space:pre-line }
+.pm-done h3 { color:#98ead0 }
+
+/* Original stove and meal sprites from the restaurant project. */
+.grill-scene { position:relative; aspect-ratio:16/9; background:#401722 url(assets/grill/cook-table-grill.jpg) center/cover; isolation:isolate; overflow:hidden }
+.grill-badges { position:absolute; inset:4% 3.5% auto; justify-content:space-between; color:#ffe5b7; font-size:clamp(12px,2.4cqi,14px) }
+.grill-badges span { padding:4px 10px; background:#1e101be8; border:1px solid #e9a75f66; border-radius:7px }
+.grill-food,.grill-plate { left:53.2%; top:59.2%; position:absolute; transform:translate(-50%,-50%); pointer-events:none }
+.grill-food { width:23%; aspect-ratio:240/140; filter:drop-shadow(0 4px 4px #1101166b) }
+.grill-food img { position:absolute; width:100%; height:100%; transition:opacity .1s }
+.grill-food img+img { opacity:0 }
+.grill-plate { width:30%; top:49%; filter:drop-shadow(0 5px 12px #0d0212ad) }
+.grill-scene.plated::before { content:''; position:absolute; inset:0; background:#1b0a1480; z-index:-1 }
+.grill-caption { position:absolute; bottom:4.8%; left:50%; transform:translateX(-50%); width:max-content; max-width:94%; text-align:center; color:#fff0cf; background:#1b0f19e8; box-shadow:0 1px 0 #ffc18b44 inset; border-radius:8px; padding:5px 12px; font-weight:560; font-size:clamp(12px,2.55cqi,15px); line-height:1.4 }
+.grill-cook,.grill-serve,.grill-bill { padding:3cqi var(--pad) }
+.grill-data { justify-content:space-between; font-size:1.08em }
+.grill-data output,.grill-data b { color:var(--secondary); font-weight:600; font-variant-numeric:tabular-nums }
+#roast-heat { appearance:none; width:100%; margin:0; height:36px; cursor:ew-resize; background:linear-gradient(to right,#abb6c6 0 39.9%,#edaa38 40% 65.8%,#af6446 65.9% 87.5%,#673c39 87.6%) no-repeat center/100% 9px; border-radius:6px }
+#roast-heat::-webkit-slider-thumb { appearance:none; height:22px; width:22px; background:#252739; border:3px solid #fff; border-radius:50%; box-shadow:0 0 0 1px #2527398c,0 3px 6px #10132940 }
+#roast-heat::-moz-range-thumb { height:16px; width:16px; background:#252739; border:3px solid #fff; border-radius:50% }
+.grill-scale { display:flex; justify-content:space-between; font-size:12px; margin-top:-4px; color:var(--secondary); position:relative }
+.grill-scale b { position:absolute; left:53%; translate:-50% 0; color:var(--ink); font-weight:560 }
+.grill-buttons { margin-top:13px }
+.grill-buttons button:not(.go) { color:var(--secondary); background:var(--raised) }
+.grill-buttons .go { margin-left:auto; min-width:23% }
+.grill-times { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-block:9px }
+.grill-times button { flex-direction:column; border:1px solid var(--line); gap:1px; padding-inline:1px }
+.grill-times [aria-pressed=true] { color:var(--accent); border-color:currentColor; background:var(--soft) }
+.grill-times small { font-weight:430 }
+.grill-bill dl { margin:9px 0; display:grid; grid-template-columns:repeat(4,1fr); padding:9px 0; text-align:center; border-radius:10px; background:var(--raised) }
+.grill-bill dt { color:var(--secondary); font-size:12px }
+.grill-bill dd { margin:3px 0 0; font:600 18px var(--mono) }
+.grill-bill dl div:last-child dd { color:var(--accent) }
+@container(max-width:455px) {
+  .practice-head { gap:2.4cqi }
+  .practice-head strong { font-size:clamp(14px,4.45cqi,17px) }
+  .hands .case-teaser { font-size:12px; padding:0 8px }
+  .practice-guide { padding-block:12px; gap:7px }
+  .mio-command input { font-size:14px }
+  .mio-options,.mio-tools,.grill-buttons { gap:5px }
+  .mio-options button,.mio-tools button:not(.go),.grill-buttons button { padding-inline:7px; font-size:12px }
+  .mio-room button.go,.hands .grill-buttons .go { padding-inline:10px }
+  .pm-rail span:nth-child(n+4) { display:none }
+  .pm-act button.go { padding-inline:10px }
+  .pm-picks button { gap:4px }
 }
-.player { min-width:0; width:100%; background:#101520; color:#fff; align-self:stretch; display:flex; flex-direction:column; justify-content:center }
-.player video { cursor:pointer }
-.player video:fullscreen { object-fit:contain; background:black }
-.media-keys { display:flex; align-items:center; gap:1.4cqi; min-height:41px; padding-inline:2cqi }
-.media-keys button { display:grid; place-items:center; min-width:30px; min-height:36px; font-size:14px }
-.media-keys button:hover { color:#a4c1ff }
-.media-keys :focus-visible { outline-color:white; outline-offset:-2px }
-.media-clock { font:500 11px var(--mono) }
-.media-keys input { flex:1; min-width:0; width:0; height:31px; margin:0; accent-color:#98baff; cursor:pointer }
-.media-error { color:white; padding:5px 10px; font-size:12px; text-decoration:underline }
-#window-film .chapters { padding-block:1.4cqi 1.7cqi; gap:1.6cqi; min-height:max(112px,18.6cqi) }
+@container(max-width:360px) {
+  .mio-options button,.mio-tools button:not(.go) { padding-inline:5px }
+  .mio-room button.go,.pm-act button.go { font-size:12px; padding-inline:7px }
+  .mio-command button .icon,.hands .case-teaser .icon { display:none }
+  .practice-head .practice-reset { font-size:12px; gap:3px }
+  .mio-adjust input { font-size:13px }
+  .pm-act small { font-size:11px }
+}
+@container(min-width:456px) and (max-width:570px) {
+  .pm-rail { gap:2cqi }
+  .pm-rail>* { font-size:12px }
+}
+@media(min-width:1001px) and (max-height:810px) {
+  #preview .media { padding-block:12px; gap:5px }
+  #demo-dialog .experience { width:100%; max-width:clamp(435px,100dvh - 226px,550px); margin:auto }
+  #demo-dialog .practice-head { min-height:48px; padding-block:6px }
+  #demo-dialog .practice-guide { padding-block:10px }
+}
 
 /* Projects and tools */
 .block { padding-block: clamp(36px,3.5vw,52px) 0 }
@@ -492,10 +605,13 @@ h3 a:hover, footer .text-link:hover { color: var(--accent) }
 .diagram b { color:var(--ink); font-size:14px; font-weight:590 }
 .timing { display:grid; grid-template-columns:max-content 1fr; gap:5px 14px; align-items:center }
 .ruler { grid-column:2; display:flex; justify-content:space-between; font-size:11px }
-.frames,.clip-track,.clip-track span { height:30px; border-radius:5px }
-.frames { background:url(assets/film/window.webp) repeat-x left 38%/auto 43px }
-.clip-track { background:var(--line) }
-.clip-track span { display:block; margin-left:10%; width:70%; text-align:center; font-size:13px; line-height:30px; color:#fff; background:#2457e7; border-inline:3px solid #18349f }
+.frames,.clip-track { display:grid; grid-template-columns:repeat(4,1fr); gap:3px }
+.frames i { background:url(assets/film/coast.webp) 0 0/200% 200%; aspect-ratio:16/9; border-radius:5px }
+.frames i:nth-child(2) { background-position:100% 0 }
+.frames i:nth-child(3) { background-position:0 100% }
+.frames i:nth-child(4) { background-position:100% 100% }
+.clip-track span { background:var(--line); font-size:12px; text-align:center; line-height:29px; border-radius:5px }
+.clip-track span:first-child { color:var(--page); background:var(--accent) }
 .state-map,.stacks { justify-content:space-between; gap:2cqi }
 .state-map div,.stacks > div { flex:1; display:grid; text-align:center; gap:4px }
 .state-map div { border:1px solid var(--line); border-radius:10px; background:var(--surface); padding:9px 0 }
