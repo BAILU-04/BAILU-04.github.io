@@ -24,7 +24,7 @@
 - [海岸列车](film/coast.webp)为既有的四幅 AI 静态分镜。作品集只展示这一段，逐镜文字仅在本页预览。
 - [MioBot 图标](https://github.com/BAILU-04/MioBot/blob/main/public/app-icon.png)缩小为 `mio-icon.webp`。本地提醒练习依据[一次性提醒的规则](https://github.com/BAILU-04/MioBot/blob/main/docs/FEATURES.md)编写，支持部分时间表达。
 - [工作台标记](https://github.com/BAILU-04/AIPM-Workbench/blob/main/docs/assets/mark.svg)保存在 `workbench.svg`。练习使用示例访谈，选取第 0 阶段的范围决策和人工检查，参考[开发流程说明](https://github.com/BAILU-04/AIPM-Workbench/blob/main/docs/EVIDENCE.md)。
-- `grill/` 中的炉台、肋排三种火候和装盘素材直接来自[暮钟食堂游戏美术目录](https://github.com/BAILU-04/duskbell-tavern/tree/main/game/art)。[评价与结算模块](https://github.com/BAILU-04/duskbell-tavern/blob/main/game/service-verdict.js)沿用原版，见[项目许可](grill/LICENSE.txt)。本页练习以第 2 夜的一桌客人为例，固定备菜质量和 60 秒耐心值，用滑块控制火候，保留两面判定、小费与结算规则。
+- `grill/` 中的炉台、肋排三种火候和装盘素材直接来自[暮钟食堂游戏美术目录](https://github.com/BAILU-04/duskbell-tavern/tree/main/game/art)。炉火、烤网和热气取自[烹饪界面](https://github.com/BAILU-04/duskbell-tavern/blob/main/game/cooking.js)，结算徽章取自[打烊界面](https://github.com/BAILU-04/duskbell-tavern/blob/main/game/service-results.js)。[评价与结算模块](https://github.com/BAILU-04/duskbell-tavern/blob/main/game/service-verdict.js)沿用原版，见[项目许可](grill/LICENSE.txt)。本页练习以第 2 夜的一桌客人为例，固定备菜质量和 60 秒耐心值，用滑块控制火候，保留两面判定、小费与结算规则。
 
 ## 实机导览
 

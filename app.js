@@ -525,11 +525,49 @@
   function setupPractice(id, init) {
     const panel = labs.get(id);
     const box = $('.hands', panel);
-    const {reset,pause} = init(box, (tip, detail) => {
-      const line = $('.practice-tip',box);
-      if (line.textContent!==tip) line.textContent = tip;
-      explain(panel,detail,'story');
+    const tipLine = $('.practice-tip',box);
+    const stepCount = $('.step-count',box);
+    const locate = $('.locate',box);
+    let targets = [], lastSelector;
+    function step(n, selector) {
+      if (id==='duskbell' && selector===lastSelector && box.dataset.step===String(n) && targets.length && targets.every(el=>box.contains(el))) return;
+      lastSelector=selector;
+      const next = all(selector,box);
+      for (const el of targets) {
+        if (!next.includes(el)) {
+          el.classList.remove('is-next');
+          el.removeAttribute('aria-describedby');
+        }
+      }
+      targets = next;
+      for (const el of next) {
+        if (el.classList.contains('is-next')) continue;
+        el.classList.add('is-next');
+        el.setAttribute('aria-describedby',tipLine.id);
+      }
+      if (box.dataset.step!==String(n)) {
+        box.dataset.step=String(n);
+        stepCount.textContent=n ? n+' / 3' : '完成';
+      }
+    }
+    locate.addEventListener('click',()=>{
+      const target=targets.find(el=>!el.disabled && el.getClientRects().length);
+      if(!target) return;
+      target.focus({preventScroll:true});
+      const bounds = target.getBoundingClientRect();
+      const port = preview.open ? preview.getBoundingClientRect() : {top:0,bottom:innerHeight};
+      if (bounds.top<port.top+75 || bounds.bottom>port.bottom-15) target.scrollIntoView({block:'center',behavior:'instant'});
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        target.animate([
+          {outline:'2px solid var(--highlight)',outlineOffset:'1px'},
+          {outline:'3px solid var(--highlight)',outlineOffset:'4px'},
+          {outline:'2px solid var(--highlight)',outlineOffset:'1px'}
+        ],{duration:540});
     });
+    const {reset,pause} = init(box, (tip, detail) => {
+      if (tipLine.textContent!==tip) tipLine.textContent=tip;
+      explain(panel,detail,'story');
+    }, step);
     $('.practice-reset',box).addEventListener('click',reset);
     if (pause) pauseCooking = pause;
     reset();
@@ -538,7 +576,7 @@
   // An intentionally small, local subset of MioBot's one-time reminder flow.
   // Use UTC arithmetic on a shifted clock so a visitor's timezone never changes
   // the Shanghai calendar day or the date/time form values.
-  function setupReminder(box, guide) {
+  function setupReminder(box, guide, step) {
     const chat = $('.mio-chat',box);
     const composer = $('.mio-compose',box);
     const field = $('input',composer);
@@ -555,7 +593,49 @@
     const dayName = n => day(n) === day(now()) ? '今天' : day(n) === day(now()+86400000) ? '明天' : day(n);
     let pending, task;
 
+    const tabs=all('[data-mio]',box);
+    const welcome=$('.mio-welcome',box);
+    const alternate=$('.mio-alt',box);
+    const jump=$('button',alternate);
+    const receipt=$('.mio-receipt',box);
+    function switchTab(page) {
+      const inbox = page==='chat';
+      const showAlternate = inbox ? !!task : !task;
+      for (const tab of tabs) tab.setAttribute('aria-pressed',String(tab.dataset.mio===page));
+      chat.hidden=!inbox;
+      composer.hidden=!inbox || !!task;
+      plan.hidden=inbox || !task;
+      alternate.hidden=!showAlternate;
+      welcome.hidden=inbox && chat.childElementCount>1;
+      $('strong',welcome).textContent = inbox ? '你好，今天想一起完成什么？' : '把小事交给我记着';
+      $('p',welcome).textContent = inbox ? '聊聊想法，或交给我一件小事。' : '一次性提醒 · UTC+8';
+      if (showAlternate) {
+        $('p',alternate).textContent=inbox?'这条提醒已保存在「安排」里。':pending?'还差一个时间，补充后就能看到提醒。':'还没有安排。先告诉助手要提醒你什么。';
+        jump.textContent=inbox?'查看安排':pending?'回去补时间':'去聊天设置';
+        step(inbox?3:pending?2:1,'.mio-alt button');
+        guide(inbox?'点「查看安排」，管理刚才的提醒。':'回到聊天，完成你的第一条提醒。','聊天记录保留原话，安排页显示提醒的最新时间和状态。');
+      } else if (task) {
+        showTask(task.status);
+      } else if (pending) {
+        step(2,'.mio-options button');
+        guide('点选时间，或输入希望收到提醒的时刻。','助手已经知道了要提醒的事项，只追问缺失的时间。');
+      } else {
+        step(1,'.mio-command button');
+        guide('点紫色箭头发送，也可以先改写消息。','先试一条时间不完整的指令，再试“两分钟后”。前者需要追问，后者可以直接进入安排。');
+      }
+      chat.scrollTop=chat.scrollHeight;
+    }
+    for(const tab of tabs) tab.addEventListener('click',()=>{
+      if(tab.getAttribute('aria-pressed')!=='true') switchTab(tab.dataset.mio);
+    });
+    jump.addEventListener('click',()=>switchTab(task?'plan':'chat'));
+    field.addEventListener('input',()=>{
+      if (pending) step(2,field.value.trim()?'.mio-command button':'.mio-options button');
+      else step(1,field.value.trim()?'.mio-command button':'.mio-command input');
+    });
+
     function message(content, mine=false) {
+      if (!chat.hidden) welcome.hidden=true;
       const bubble = document.createElement('p');
       if (mine) bubble.className = 'mine';
       bubble.textContent = content;
@@ -574,7 +654,8 @@
           else {
             field.value = text;
             field.focus({preventScroll:true});
-            guide('点发送试试，也可以自己改写这条消息。','对比“明天”“两分钟后”和“每天”三种说法，看助手如何区分时间不完整、一次性提醒和重复请求。');
+            step(1,'.mio-command button');
+            guide('点紫色箭头发送，看看助手怎么回应。','对比“明天”“两分钟后”和“每天”三种说法，看助手如何区分时间不完整、一次性提醒和重复请求。');
           }
         });
         options.appendChild(chip);
@@ -588,8 +669,8 @@
       field.value = examples[0];
       field.placeholder = '输入一条提醒…';
       suggest([['缺少时间',examples[0]],['两分钟后',examples[1]],['重复提醒',examples[2]]]);
-      message('要我什么时候提醒你，做什么事？');
-      guide('发送预填的消息，看看没写具体时间时，助手会怎么做。','先试一条时间不完整的指令，再试“两分钟后”。前者需要追问，后者可以直接进入安排。');
+      message('想设个提醒吗？告诉我时间和内容就好。');
+      switchTab('chat');
     }
     function showTask(status, reply) {
       task.status = status;
@@ -607,12 +688,16 @@
       $('[data-op=undo]',box).hidden = status!=='已取消';
       $('[data-op=pause]',box).textContent = paused ? '恢复' : '暂停';
       $('[data-op=preview]',box).disabled = paused;
-      if (paused) guide('已暂停。恢复后再模拟到点，或改到另一个时间。','暂停会保留提醒内容和时间，但阻止发送。只有主动恢复或重新确认之后，提醒才会生效。');
-      else if (ended) guide(status==='已送达' ? '已模拟送达。再试试每天重复的提醒。' : '已取消这条提醒。可撤销这次操作。','这里只在当前页面显示操作结果，不向系统、日历或其他设备发送通知。');
-      else guide('试试改时间或暂停提醒，也可以模拟到点看消息。','时间和内容都明确后，提醒才进入安排。修改时间需要再次确认，关闭编辑会保留原时间。');
+      receipt.hidden=status!=='已送达';
+      receipt.textContent=receipt.hidden?'':'模拟通知 · '+task.body;
+      step(ended?0:3,paused?'[data-op=pause]':ended?(status==='已取消'?'[data-op=undo]':'[data-op=another]'):'[data-op=preview]');
+      if (paused) guide('已暂停。点「恢复」后就能模拟到点。','暂停会保留提醒内容和时间，但阻止发送。只有主动恢复或重新确认之后，提醒才会生效。');
+      else if (ended) guide(status==='已送达' ? '已模拟送达。点「再试一条」试试不同说法。' : '已取消这条提醒。可撤销这次操作。','这里只在当前页面显示操作结果，不向系统、日历或其他设备发送通知。');
+      else guide('点「模拟到点」看通知，也可以先改时间。','时间和内容都明确后，提醒才进入安排。修改时间需要再次确认，关闭编辑会保留原时间。');
     }
     function ask(text,why) {
       message(text);
+      step(pending?2:1,pending?'.mio-options button':'.mio-command input');
       guide(why,'一次性提醒只接受明确时间。无法识别时保留问题供用户补充，避免把模糊说法变成错误的定时任务。');
     }
     function send(raw) {
@@ -657,12 +742,14 @@
         const choices = pending.offset ? ['09:00','14:30','20:50'] : ['明天 09:00','明天 14:30','明天 20:50'];
         suggest(choices.map(t=>[t,t]));
         field.placeholder = '补充时间，如明天 09:00';
-        ask(at ? '这个时间已经过了。换个时间吧。' : (pending.offset ? prefix+'几点提醒你？' : '想让我哪天、几点提醒你？'),'选一个时间，或直接输入具体时刻。');
+        ask(at ? '这个时间已经过了。换个时间吧。' : (pending.offset ? prefix+'几点提醒你？' : '想让我哪天、几点提醒你？'),'点选下方时间，或输入具体时刻后发送。');
         return;
       }
       task = {body:pending.body,at};
       pending = null;
-      showTask('待提醒','好的，这条已放进「我的安排」。');
+      task.status='待提醒';
+      message('好的，这条已放进「我的安排」。');
+      switchTab('plan');
     }
     composer.addEventListener('submit',event=>{event.preventDefault();send(field.value);});
     plan.addEventListener('click',event=>{
@@ -671,6 +758,7 @@
           date.min=day(now()); date.value=day(task.at); time.value=clock(task.at);
           $('[data-controls]',box).hidden = true;
           edit.hidden=false;
+          step(3,'.mio-adjust input');
           guide('选好日期和时间后确认。当前提醒在确认前保持不变。','修改时间时保留原记录。只有确认了新的日期和时间，才会更新任务。');
           break;
         case 'discard':showTask(task.status);break;
@@ -681,10 +769,12 @@
         case 'another':reset();break;
       }
     });
+    edit.addEventListener('input',()=>step(3,'.mio-adjust .go'));
     edit.addEventListener('submit',event=>{
       event.preventDefault();
       const at = Date.parse(date.value+'T'+time.value+':00Z');
       if (!Number.isFinite(at)||at<=now()) {
+        step(3,'.mio-adjust input');
         guide('请选择未来的时间。原提醒尚未更改。','不能把已过去的时间作为新的提醒时刻。');
         return;
       }
@@ -694,7 +784,7 @@
     return {reset};
   }
 
-  function setupWorkbench(box, guide) {
+  function setupWorkbench(box, guide, step) {
     const options = {
       flag: {rule:'保留信息不全的待办，缺失的字段一律标记为“待确认”。',criteria:'导出两条待办。第二条的负责人和截止日显示“待确认”，不能沿用上一条的信息。'},
       hold: {rule:'仅导出信息完整的待办。缺少负责人或截止日的条目单独暂存。',criteria:'只导出小林的原型任务。登录页文案出现在待确认区，补齐信息后才能导出。'}
@@ -722,8 +812,10 @@
       $('.pm-preview p',box).hidden=key!=='hold';
       for(const span of all('.pm-unknown span',box)) span.textContent=key ? '待确认' : '—';
       $('.pm-act small',box).textContent=key ? '预览已更新' : '1 项决策待确认';
-      if (!key) guide('选一条处理规则，看看第二条待办会去哪。','原话里有两件事，但只有一条写了负责人和截止日。先明确怎么处理缺失信息，再验收需求文档。');
-      else guide(key==='flag'?'两条都保留。可以对照另一种方案，或进入验收。':'只导出一条。另一条暂存，补齐后再处理。',options[key].rule);
+      step(key?2:1,key?'[data-pm=report]':'[data-policy]');
+      action('report').setAttribute('aria-disabled',String(!key));
+      if (!key) guide('先选一条规则，看看第二条待办会去哪。','原话里有两件事，但只有一条写了负责人和截止日。先明确怎么处理缺失信息，再验收需求文档。');
+      else guide(key==='flag'?'两条都保留。核对预览后，点「验收当前阶段」。':'暂存了第二条。核对后，点「验收当前阶段」。',options[key].rule);
     }
     function reset() { drafts = {}; show(0);choose(null); }
     for (const b of choices) b.addEventListener('click',()=>choose(b.dataset.policy));
@@ -736,12 +828,14 @@
       show(1);
       $('.pm-rule',box).textContent=options[policy].rule;
       field.value = drafts[policy] ?? options[policy].criteria;
-      guide('可以改写验收标准。核对两项内容后，亲自确认。','选定的产品规则已写入需求草稿。改写后要重新确认标准，防止沿用旧版本的验收结果。');
+      step(3,'.pm-checks input');
+      guide('核对并勾选两项。验收标准可以改写。','选定的产品规则已写入需求草稿。改写后要重新确认标准，防止沿用旧版本的验收结果。');
     });
     function showReviewProgress() {
       const open = checks.filter(c=>!c.checked).length;
       const message = !field.value.trim() ? '请写下可以核对的验收标准。'
         : open ? '还有 '+open+' 项待核对。修改标准后，请重新确认。' : '两项已核对。确认后可以下载这份需求文档。';
+      step(3, !field.value.trim()?'.pm-field textarea':open?'.pm-checks input:not(:checked)':'[data-pm=approve]');
       guide(message,'选定的规则和验收标准将一起写入本次 PRD。修改验收标准后，需要重新确认标准。');
     }
     for (const check of checks) check.addEventListener('change',showReviewProgress);
@@ -759,6 +853,7 @@
       }
       const remaining = checks.filter(c=>!c.checked);
       if (remaining.length) {
+        step(3,'.pm-checks input:not(:checked)');
         guide('还有 '+remaining.length+' 项未核对，确认后再进入下一阶段。','即使文档已经生成，流程也会等待你核对实际结果。');
         remaining[0].focus({preventScroll:true});
         return;
@@ -767,7 +862,8 @@
       $('.pm-result',box).textContent=approved.rule;
       $('.pm-criteria',box).textContent=approved.criteria;
       show(2);
-      guide('已进入技术适配。可以下载刚刚确认的 PRD，或返回改稿。','本次验收只覆盖示例需求。返回修改会重新打开 PRD 体检，原先的勾选随之失效。');
+      step(0,'[data-pm=download]');
+      guide('已通过验收。下载你的 PRD，或返回修改。','本次验收只覆盖示例需求。返回修改会重新打开 PRD 体检，原先的勾选随之失效。');
     });
     action('revise').addEventListener('click',()=>{show(0);choose(policy);});
     action('download').addEventListener('click',()=>{
@@ -785,7 +881,165 @@
 
   // Single order on night 2, prepped perfectly, no upgrades, wages or damage.
   // Keep cooking/manual timing local. The game's ServiceVerdict judges and settles it.
-  function setupKitchen(box,guide) {
+  function setupKitchen(box, guide, step) {
+    // Stove effects and result badges from duskbell-tavern, game/cooking.js
+    // and game/service-results.js. See assets/grill/LICENSE.txt.
+    const heatPatterns = [
+      [1,.65,.31],[.65,1,.31],[.31,.65,1],[.31,1,.65],[.65,.31,1],[1,.31,.65]
+    ];
+    function polygon(ctx, points, fill) {
+      ctx.beginPath();
+      ctx.moveTo(...points[0]);
+      for (const point of points.slice(1)) ctx.lineTo(...point);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+
+    function stroke(ctx, points, paint, size = 1) {
+      ctx.beginPath();
+      ctx.moveTo(...points[0]);
+      for (const point of points.slice(1)) ctx.lineTo(...point);
+      ctx.strokeStyle = paint;
+      ctx.lineWidth = size;
+      ctx.lineCap = "round";
+      ctx.stroke();
+    }
+
+    const tableHearth = [[0,138],[15,121],[40,113],[64,117],[85,131],[105,166],[102,247],[86,246],[65,249],[53,258],[24,269],[0,276]];
+    const burner = [[197,383],[221,382],[255,383],[273,385],[268,409],[256,413],[221,415],[198,409]];
+
+    function flame(ctx, x, floor, width, height, time, seed) {
+      const bend = Math.sin(time*8.2+seed)*.21 + Math.sin(time*13.7+seed)*.075;
+      const peak = .87 + .12*Math.sin(time*9.7+seed) + .09*Math.sin(time*16.1+seed);
+      ctx.save();
+      ctx.translate(x,floor);
+      ctx.scale(width,height);
+      polygon(ctx,[[-.55,0],[-.68,-.22],[-.48,-.54],[-.21+bend,-.43],[bend,-peak],[.21+bend,-.68],
+        [.34,-.45],[.47+bend,-.62],[.58,-.25],[.45,0]],"#ec801c");
+      polygon(ctx,[[-.51,0],[-.55,-.24],[-.31,-.48],[-.16,-.30],[bend*.8,-peak*.91],
+        [.19,-.51],[.21,-.33],[.42+bend*.5,-.51],[.44,-.20],[.32,0]],"#ffac26");
+      polygon(ctx,[[-.33,0],[-.42,-.15],[-.21,-.35],[-.09,-.20],[bend*.52,-peak*.66],[.15,-.31],
+        [.34,-.25],[.27,0]],"#ffdb64");
+      ctx.restore();
+    }
+
+    function drawHearth(ctx, time) {
+      const x=32,floor=273;
+      const glow = .10 + .08*(1 + Math.sin(time*5.8)*Math.cos(time*2.7));
+      const light = ctx.createRadialGradient(x,floor-42,3,x,floor-40,150);
+      light.addColorStop(0,`rgba(255,166,48,${glow})`);
+      light.addColorStop(.57,`rgba(240,87,23,${glow*.34})`);
+      light.addColorStop(1,"rgba(230,69,22,0)");
+      ctx.fillStyle=light;
+      ctx.fillRect(0,floor-190,185,303);
+      ctx.save();
+      polygon(ctx,tableHearth,"#120f19");
+      ctx.clip();
+      const heat = ctx.createLinearGradient(0,floor-102,0,floor);
+      heat.addColorStop(0,"#140e18");
+      heat.addColorStop(1,"#462020");
+      ctx.fillStyle=heat;
+      ctx.fillRect(0,floor-180,190,195);
+      flame(ctx,x-26,floor,41,91,time,2.7);
+      flame(ctx,x+27,floor,40,101,time,4.2);
+      flame(ctx,x+1,floor,55,133,time,1.1);
+      for (let i=0;i<6;i++) {
+        const life=(time*(.56+i*.047)+i*.173)%1;
+        const px=x+(i-2.5)*9+Math.sin(time*4+i)*7+life*5;
+        const py=floor-19-life*(97+i*8);
+        ctx.globalAlpha=Math.sin(life*Math.PI)*.76;
+        polygon(ctx,[[px,py-4],[px+2,py],[px-1,py+3],[px-2,py]],i%3===0?"#e98955":"#ffd280");
+      }
+      ctx.restore();
+
+      ctx.save();
+      polygon(ctx,burner,"#5b2620");
+      ctx.clip();
+      flame(ctx,231,414,29,31,time,1.6);
+      flame(ctx,248,414,24,24,time,4.4);
+      ctx.restore();
+      polygon(ctx,[[304,271],[299,250],[329,230],[315,224],[308,214],[312,202],[338,192],
+        [346,179],[354,190],[350,204],[327,213],[350,229],[346,243],[321,258],[316,274]],"#090a19");
+      drawVapor(ctx,313,271,time,.60,3,21,66);
+    }
+
+    const grillLanes = [
+      {x:513,y:309,width:223},{x:512,y:330,width:258},{x:512,y:353,width:242}
+    ];
+
+    function grillTemperature(time) {
+      return heatPatterns[Math.floor(time/1550)%heatPatterns.length];
+    }
+
+    function drawGrate(ctx, time, lane) {
+      const temperatures=grillTemperature(time);
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(512,330,140,44,0,0,Math.PI*2);
+      ctx.clip();
+      polygon(ctx,[[364,276],[659,276],[659,374],[364,374]],"#20141a");
+      for(let i=0;i<grillLanes.length;i++) {
+        const {x,y,width}=grillLanes[i];
+        const temperature=temperatures[i];
+        const glow=temperature===1?"#ffa13c":temperature>.5?"#e4bd7d":"#8cabac";
+        const core=temperature===1?"#8d421e":temperature>.5?"#604128":"#354147";
+        const left=x-width/2-16,right=x+width/2+16;
+        const fill=ctx.createLinearGradient(x,y-12,x,y+12);
+        fill.addColorStop(0,"#251a22");
+        fill.addColorStop(.54,core);
+        fill.addColorStop(1,"#20171e");
+        ctx.fillStyle=fill;
+        ctx.fillRect(left,y-12,right-left,24);
+        for(const offset of [-7,0,7]){
+          stroke(ctx,[[left,y+offset],[right,y+offset]],"#1a161b",4);
+          stroke(ctx,[[left,y+offset-1],[right,y+offset-1]],glow,1.65);
+        }
+        if(i===lane){
+          stroke(ctx,[[left,y-10],[right,y-10]],"#ffe6a4",2);
+          stroke(ctx,[[left,y+10],[right,y+10]],"#ffe6a4",2);
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawVapor(ctx, x, y, time, intensity, count, spread, height) {
+      ctx.save();
+      for (let i=0;i<count;i++) {
+        const life=(time*(.45+i*.039) + i*.231)%1;
+        const start=x+((i*.618+.53)%1-.5)*spread;
+        const bend=Math.sin(time*2.4+i)*13;
+        const px=start+life*(17+bend);
+        const py=y-life*height;
+        const size=2+9*life;
+        ctx.globalAlpha=Math.sin(life*Math.PI)*intensity*.63;
+        polygon(ctx,[[px-1,py+size],[px+size,py+1],[px-.9*size,py-4],
+          [px-1.1*size,py-9],[px+.6*size,py-17],[px+.4*size,py-10],[px+1.4*size,py-3],
+          [px+1.6*size,py+2],[px+4,py+size]],"#e8bd9c");
+        ctx.globalAlpha*=.45;
+        polygon(ctx,[[px-1,py+size],[px+size,py+1],[px-.8*size,py-4],[px+.15*size,py],[px+1.25*size,py+3]],"#ffe4b9");
+      }
+      ctx.restore();
+    }
+
+    function emblem(kind){
+      const center=kind==="failed"?'<path fill="#e4a18b" d="m42 28 18 18 18-18 6 6-18 18 18 18-6 6-18-18-18 18-6-6 18-18-18-18Z"/>':
+        kind==="perfect"?'<path fill="#f8d58e" d="m26 42 17 9 17-27 17 27 17-9-8 37H34Z"/><path fill="#ffe6b0" d="m42 88 18-5 18 5-18 10Z"/>':
+        '<path fill="#f0cf8a" d="m60 24 12 24 27 4-20 19 5 27-24-13-24 13 5-27-20-19 27-4Z"/>';
+      return `<svg viewBox="0 0 120 124" aria-hidden="true"><path fill="#170e1d" stroke="#b7815c" stroke-width="2" d="m60 4 45 19-5 65-40 31-40-31-5-65Z"/><path fill="${kind==="failed"?"#6c2c40":"#6f4435"}" d="m60 11 37 17-4 55-33 27-33-27-4-55Z"/><path fill="#281726" d="m60 20 28 12-3 47-25 21-25-21-3-47Z"/>${center}</svg>`;
+    }
+
+    const canvas=$('.grill-fire',box);
+    const stove=canvas.getContext('2d');
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    function drawStove(heat) {
+      if(!stove) return;
+      const ms=reduced.matches ? 0 : performance.now();
+      stove.clearRect(0,0,canvas.width,canvas.height);
+      drawHearth(stove,ms/1000);
+      drawGrate(stove,ms,1);
+      if(heat>30) drawVapor(stove,509,296,ms/1000,heat/160,6,124,100);
+    }
     const scene = $('.grill-scene',box);
     const food = $('.grill-food',box);
     const plate = $('.grill-plate',box);
@@ -810,6 +1064,10 @@
       const n = +slider.value;
       sides[face]=n;
       const desc = stage(n);
+      const golden = n>=48 && n<=79;
+      box.dataset.window=String(golden);
+      drawStove(n);
+      step(face+1,golden?'[data-cook=flip]':'#roast-heat');
       $('.grill-cook strong',box).textContent = face?'第二面':'第一面';
       $('output',box).textContent=n+' · '+desc;
       slider.setAttribute('aria-valuetext',n+'，'+desc);
@@ -819,20 +1077,22 @@
       flip.textContent=face?'起锅':'翻面';
       back.hidden=!face;
       const verb=face?'起锅':'翻面';
-      guide(n<48 ? '拖动滑块或自动升温，到金黄色区间再'+verb+'。' : n<=79?'火候正好，现在可以'+verb+'了。':'火候过了。拖回金黄区，或继续看客人如何评价。',face ? '两面都在 48 到 79 之间才算完美。哪怕只有一面烤焦，也会影响整份菜的评价。':'可以自己调火候，也可以按自动升温，趁指针进入金色区间时翻面。两面的火候会分别记录。');
+      guide(n<48 ? '拖到金黄区（48–79），再点「'+verb+'」。' : n<=79?'火候正好！现在点「'+verb+'」。':'火候过了，往左拖回金黄区。',face ? '两面都在 48 到 79 之间才算完美。哪怕只有一面烤焦，也会影响整份菜的评价。':'可以自己调火候，也可以按自动升温，趁指针进入金色区间时翻面。两面的火候会分别记录。');
     }
     function start() {
       pause();
       sides=[20,20]; face=0; slider.value=20;
       cook.hidden=food.hidden=false;
       plate.hidden=serve.hidden=bill.hidden=true;
+      scene.hidden=false;
       scene.classList.remove('plated');
       renderHeat();
     }
     function selectTime(seconds) {
       wait=seconds;
       for (const t of times) t.setAttribute('aria-pressed',String(Number(t.dataset.wait)===seconds));
-      guide('选择上菜时间，再结账。等得越久，客人的耐心越少。','本次练习把客人的耐心设为 60 秒。等到一半时，小费减半。只剩四分之一时，客人不再给小费。');
+      step(3,'[data-cook=serve]');
+      guide('已选 '+seconds+' 秒。可更换时间，再点「上菜结账」。','本次练习把客人的耐心设为 60 秒。等到一半时，小费减半。只剩四分之一时，客人不再给小费。');
     }
     function toServe(seconds) {
       pause();
@@ -840,6 +1100,7 @@
       grade=low>=48 && high<=79 ? 'perfect' : low>=30 && high<=105 ? 'good' : 'poor';
       serve.hidden=plate.hidden=false;
       cook.hidden=food.hidden=bill.hidden=true;
+      scene.hidden=false;
       scene.classList.add('plated');
       caption.textContent=qualityName[grade]+' · 两面火候 '+sides.join(' / ');
       selectTime(seconds);
@@ -855,16 +1116,23 @@
       const signed=value=>(value>0?'+':'')+value;
       serve.hidden=true;
       bill.hidden=false;
-      caption.textContent='“'+text+'”';
+      scene.hidden=true;
+      $('.grill-reaction',bill).textContent='“'+text+'”';
+      $('.grill-facts',bill).textContent=qualityName[grade]+' · 等待 '+wait+' 秒';
+      $('.grill-emblem',bill).innerHTML=emblem(result.result);
+      $('.score-track i',bill).style.width=result.score+'%';
+      step(0,'[data-cook=compare]');
+
       $('.grill-data strong',bill).textContent=result.label;
-      $('.grill-data b',bill).textContent='满意度 '+result.score+' / 100';
+      $('.grill-data b',bill).textContent=result.score;
+      $('.grill-score',bill).setAttribute('aria-label','满意度 '+result.score+' / 100');
       const cols=all('dd',bill);
       cols[1].textContent=signed(tip);
       all('dt',bill)[2].textContent=result.penalty?'赔付':'奖金';
       cols[2].textContent=signed(result.bonus-result.penalty);
       cols[3].textContent=signed(net);
       const delta=last==null?'':net===last?'和上次持平。':('比上次'+(net>last?'多赚 ':'少赚 ')+Math.abs(net-last)+'。');
-      guide('净收益 '+net+' 铜钱。'+delta+'换个上菜时间再比一次。',qualityName[grade]+'，客人等了 '+wait+' 秒。'+(result.penalty?'满意度低于 60，账本扣除了差评赔付。':result.score>=80?'全单送达，满意度达到 80，获得额外奖金。':'达到 60 分的合格线，获得基础奖金。'));
+      guide((delta||'已结账。')+'换个上菜时间，比比净收益。',qualityName[grade]+'，客人等了 '+wait+' 秒。'+(result.penalty?'满意度低于 60，账本扣除了差评赔付。':result.score>=80?'全单送达，满意度达到 80，获得额外奖金。':'达到 60 分的合格线，获得基础奖金。'));
       last=net;
     }
     slider.addEventListener('input',()=>{pause();renderHeat();});

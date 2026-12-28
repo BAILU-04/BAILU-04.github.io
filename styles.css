@@ -356,163 +356,283 @@ h1 { font-size: clamp(54px,5.65vw,81px); letter-spacing: .01em; margin: 19px 0 1
   #full-size { font-size:12px }
 }
 
-/* All three exercises use the same outside controls as the subtitle editor. */
+/* Compact, interactive views of the three native workspaces. */
 .studio { display:flow-root }
-.practice-head,.practice-reset,.practice-guide,.hands button,.pm-path,.pm-rail,.pm-act,
-.mio-agent,.mio-command,.mio-ticket>div,.mio-options,.mio-tools,.grill-data,.grill-buttons,.grill-badges {
-  display:flex; align-items:center; gap:8px;
-}
 .experience { min-width:0; container-type:inline-size }
-.hands { --pad:clamp(13px,4cqi,25px); border-radius:20px; background:var(--surface); box-shadow:0 20px 44px -17px #14233824,0 2px 8px #1516260a,0 0 0 1px var(--line); font-size:clamp(13px,2.55cqi,15px); line-height:1.55 }
-#demo-dialog .hands { box-shadow:0 0 0 1px var(--line),0 5px 18px #10173709 }
-.practice-head { padding:10px var(--pad); min-height:clamp(56px,11cqi,66px); gap:3cqi }
-.practice-head strong { font-size:clamp(16px,3.25cqi,20px); font-weight:650; margin-right:auto; line-height:1.35 }
-.hands button { font-weight:560; border-radius:10px; min-height:37px; justify-content:center; padding:5px 12px; transition:background .15s,color .15s,box-shadow .15s }
+.hands {
+  --pad:clamp(12px,3.6cqi,21px); --small:clamp(12px,2.3cqi,14px);
+  --tone:#6b43af; --sub:#716686; --surface:#fff; --edge:#e8e2f2; --highlight:#9369d5;
+  --guide-bg:#f3edff; --guide-ink:#4d2986; --button:#6f4ab2; --button-ink:#fff;
+  overflow:hidden; border-radius:19px; color:#2f2440; background:var(--surface); color-scheme:light;
+  font-size:clamp(13px,2.6cqi,15px); line-height:1.5;
+  box-shadow:0 18px 48px -20px #36285640,0 2px 8px #1516260a,0 0 0 1px var(--edge);
+}
+#demo-dialog .hands { box-shadow:0 2px 16px #1b0d2812,0 0 0 1px var(--edge) }
+.practice-head,.practice-head>div,.hands button,.practice-guide,.pm-act,.pm-side strong,.pm-quote span,
+.grill-badges,.grill-buttons,.grill-data,.mio-tools,.mio-ticket,.mio-command,.mio-options,.mio-welcome { display:flex; align-items:center; gap:8px }
+.practice-head { padding:10px var(--pad); min-height:55px; border-bottom:1px solid var(--edge); gap:2.5cqi }
+.practice-head>div { margin-right:auto; gap:9px; min-width:0 }
+.practice-head strong { font-size:clamp(15px,3.1cqi,18px); font-weight:650; line-height:1.3 }
+.hands small { font-size:12px; color:var(--sub) }
+.hands h3 { font-size:clamp(16px,3.3cqi,20px); line-height:1.4; margin:0; letter-spacing:0 }
+.hands button { justify-content:center; gap:5px; font-weight:550; font-size:var(--small); line-height:1.35; padding:6px 12px; min-height:37px; border-radius:10px; transition:background .16s,filter .16s,box-shadow .16s }
+.hands :is(input,textarea) { display:block; max-width:100%; min-width:0 }
+.hands button:hover:not(:disabled) { filter:brightness(1.1); text-decoration:underline; text-underline-offset:3px }
 .hands button:active:not(:disabled) { transform:translateY(1px) }
-.hands button:hover:not(:disabled) { box-shadow:0 0 0 1px currentColor inset }
-.hands button:focus-visible,.hands :is(input,textarea):focus-visible { outline:3px solid var(--accent); outline-offset:2px }
 .hands button .icon { width:16px; height:16px }
-.hands .practice-reset { color:var(--secondary); font-size:13px; gap:5px; padding-inline:3px }
-.hands .practice-reset:hover:not(:disabled) { color:var(--accent); box-shadow:none }
-.hands .case-teaser { position:static; color:var(--accent); background:var(--soft); text-shadow:none; border:0; padding:0 12px; height:33px; gap:4px; line-height:1; white-space:nowrap }
-.hands .case-teaser:hover { text-decoration:underline }
-.hands .case-teaser:focus-visible { outline-color:var(--accent) }
-.practice-guide { padding:14px var(--pad) 17px; align-items:baseline; border-top:1px solid var(--line); gap:10px }
-.practice-guide span { color:var(--accent); flex:none; font-size:12px; font-weight:600; padding:2px 7px; border-radius:6px; background:var(--soft) }
-.practice-tip { color:var(--secondary); text-wrap:pretty; font-size:clamp(13px,2.35cqi,14px) }
-.hands .go { background:var(--accent); color:var(--page); padding-inline:16px; flex:none }
-.hands :is(input,textarea) { min-width:0; display:block; max-width:100% }
-.hands small { font-size:12px }
-.hands h3 { font-size:clamp(17px,3.5cqi,22px); line-height:1.4; margin:0 }
+.hands .go { background:var(--button); color:var(--button-ink); font-weight:630; flex:none; padding-inline:16px }
+.hands .practice-reset { font-size:13px; color:var(--sub); padding:0 2px; gap:4px; min-height:33px; white-space:nowrap }
+.hands .case-teaser { position:static; color:var(--guide-ink); background:var(--guide-bg); border:1px solid var(--edge); text-shadow:none; padding:0 10px; gap:5px; line-height:1; font-size:13px; white-space:nowrap; border-radius:8px; height:33px }
+.hands button.is-next,.pm-picks button.is-next { box-shadow:0 0 0 1.5px var(--highlight),0 0 0 5px color-mix(in srgb,var(--highlight) 17%,transparent) }
+.hands :is(button,input,textarea,a):focus-visible,.hands .case-teaser:focus-visible { outline:2px solid var(--highlight); outline-offset:3px }
+.practice-guide { position:relative; gap:10px; background:var(--guide-bg); color:var(--guide-ink); padding:7px 7px 7px 11px; border-radius:11px; text-wrap:pretty }
+.step-info { min-width:0; display:flex; gap:inherit; align-items:center }
+.step-count { font:650 12px/1.2 var(--mono); letter-spacing:-.04em; flex:none; border-radius:7px; padding:6px 8px; color:var(--button-ink); background:var(--button) }
+.practice-tip { font-size:clamp(13px,2.55cqi,15px); font-weight:590; line-height:1.5 }
+.hands .locate { flex:none; min-width:34px; min-height:34px; padding:0 7px; gap:4px; margin-left:auto; font-size:12px; color:inherit; border:1px solid color-mix(in srgb,currentColor 17%,transparent); border-radius:8px }
+.hands .locate:hover { background:color-mix(in srgb,currentColor 12%,transparent) }
+.hands .locate .icon { width:16px; height:16px }
+@container(max-width:315px) { .hands .locate span { display:none } }
+@media(prefers-reduced-motion:no-preference) {
+  .hands .is-next { animation:point-out .55s ease-out }
+  .hands :is(.mio-options,.mio-adjust,.pm-picks,.pm-checks) .is-next { animation:none }
+}
+@keyframes point-out { from { outline:3px solid var(--highlight); outline-offset:6px } to { outline:2px solid transparent; outline-offset:1px } }
 
-/* MioBot follows the violet chat and pink schedule views in the mobile client. */
-.mio-room { --violet:#6747ab; --paper:white; --border:#e5dff0; --wash:#ebe4fa; --agent:#342752; --muted:#695e81; background:linear-gradient(130deg,#ece6fb,#f7f7ff); padding:var(--pad); color:var(--agent) }
-[data-theme=dark] .mio-room { --violet:#bfa7ff; --paper:#2d2843; --border:#483f64; --wash:#453565; --agent:#f3efff; --muted:#c0b6d4; background:linear-gradient(135deg,#211c37,#1f1e35) }
-.mio-agent { gap:11px }
-.mio-agent img { width:clamp(32px,7.4cqi,44px); height:auto; border-radius:29%; background:#fff; box-shadow:0 3px 10px #2a1a5b13 }
-.mio-agent strong { font-size:1.12em; display:block }
-.mio-agent small { display:block; color:var(--muted) }
-.mio-chat { display:flex; flex-direction:column; gap:10px; padding:4cqi 0; max-height:208px; overflow:auto; overscroll-behavior:contain }
-.mio-chat p { padding:10px 14px; border-radius:15px 15px 15px 3px; background:var(--paper); border:1px solid var(--border); max-width:91%; width:fit-content; overflow-wrap:anywhere; color:var(--agent) }
-.mio-chat .mine { margin-left:auto; background:var(--wash); border-radius:15px 15px 3px 15px }
-.mio-chat:has(p:only-child) { min-height:clamp(124px,27cqi,155px) }
-.mio-options { gap:6px; margin-bottom:11px; flex-wrap:wrap }
-.mio-options button,.mio-tools button:not(.go) { min-height:33px; background:var(--paper); color:var(--violet); border:1px solid var(--border); font-size:clamp(12px,2.4cqi,14px); padding:4px 10px }
-.mio-options button { border-radius:20px }
-.mio-command { padding:7px 7px 7px 14px; gap:7px; background:var(--paper); border-radius:16px; box-shadow:0 4px 16px #3920690c,0 0 0 1px var(--border) }
-.mio-command:focus-within { box-shadow:0 0 0 2px var(--violet) }
-.mio-command input { flex:1; font-size:16px; height:37px; color:var(--agent); width:0 }
-.mio-command input:focus-visible { outline:none }
-.mio-room button.go { background:#7046b5; color:white; gap:5px }
-.mio-ticket { background:linear-gradient(120deg,#f6bbcf,#efa3c3); padding:3cqi 4cqi; color:#4a1738; border-radius:16px; overflow-wrap:anywhere }
-.mio-ticket strong { font-size:clamp(18px,4cqi,25px); font-variant-numeric:tabular-nums; letter-spacing:-.015em }
-.mio-ticket small { background:#ffffff82; padding:2px 8px; border-radius:20px; font-weight:590 }
-.mio-ticket>div { justify-content:space-between; flex-wrap:wrap }
-.mio-ticket[data-state="已暂停"],.mio-ticket[data-state="已取消"] { background:var(--wash); color:var(--muted) }
-.mio-ticket[data-state="已暂停"] small,.mio-ticket[data-state="已取消"] small { background:var(--paper) }
-.mio-ticket[data-state="已送达"] { background:#d1f4ea; color:#17513f }
-.mio-tools { flex-wrap:wrap; margin-top:12px }
+/* Chat, schedule and the lilac assistant orb follow MioBot's two clients. */
+.mio-orb { display:inline-flex; flex:none; align-items:center; justify-content:center; gap:6px; width:40px; aspect-ratio:1; border:4px solid #eee6fa; border-radius:15px; background:radial-gradient(circle at 34% 26%,#d8c6f7,#aa89d7 40%,#8b65bf 75%); box-shadow:inset 1px 2px 4px #e9dcfb }
+.mio-orb i { height:9px; width:4px; border-radius:50%; background:white }
+.mio-brand small { display:block; font-size:11px; margin-top:2px }
+.mio-room { display:grid; grid-template-columns:clamp(51px,10cqi,64px) minmax(0,1fr); background:linear-gradient(180deg,#fdfbff,white) }
+.mio-switch { display:flex; flex-direction:column; align-items:center; gap:9px; padding:12px 5px; background:linear-gradient(163deg,#8967bd,#7256ad) }
+.mio-switch button { flex:none; padding:6px 0; flex-direction:column; width:100%; font-size:12px; gap:4px; color:white; border-radius:12px; min-height:53px }
+.mio-switch button .icon { width:18px; height:18px }
+.mio-switch button[aria-pressed=true] { background:#59378988; box-shadow:inset 0 1px 1px #ffffff24 }
+.mio-switch button:focus-visible { outline-color:white }
+.mio-content { padding:var(--pad); min-width:0 }
+.mio-welcome { justify-content:space-between; color:white; padding:clamp(14px,3.3cqi,20px); border-radius:16px; background:linear-gradient(120deg,#7451aa,#9476c8 75%,#a891d7) }
+.mio-welcome strong { font-size:clamp(16px,3.25cqi,20px) }
+.mio-welcome p { margin:6px 0 0; font-size:var(--small); opacity:.95 }
+.mio-welcome .mio-orb { width:clamp(48px,11cqi,70px); border-radius:50%; border-color:#d8c6f66b; background:radial-gradient(circle at 38% 24%,#e1d6fc88,#7651b467 67%); box-shadow:inset 0 4px 8px #fff9,0 5px 22px #7253b344; gap:8px }
+.mio-welcome i { height:12px; width:5px }
+.mio-chat { display:flex; flex-direction:column; gap:9px; max-height:213px; min-height:clamp(93px,19cqi,117px); overflow:auto; overscroll-behavior:contain; padding:14px 1px }
+.mio-chat:has(.mine) { min-height:clamp(156px,33cqi,202px); padding-top:4px }
+.mio-chat p { flex:none; padding:10px 13px; border-radius:16px 16px 16px 4px; border:1px solid var(--edge); background:#fff; max-width:88%; width:fit-content; overflow-wrap:anywhere; box-shadow:0 3px 8px #49246605 }
+.mio-chat p:not(.mine) { position:relative; margin-left:35px }
+.mio-chat p:not(.mine)::before { content:''; position:absolute; left:-36px; top:2px; width:25px; height:25px; border:3px solid #f0e8fb; background:radial-gradient(ellipse 1.6px 3px at 38% 50%,white 80%,transparent),radial-gradient(ellipse 1.6px 3px at 62% 50%,white 80%,transparent),radial-gradient(circle at 33% 20%,#d5bdf1,#9872cc 65%); border-radius:50%; box-sizing:border-box }
+.mio-chat .mine { background:#efe7fa; border-color:transparent; border-radius:16px 16px 4px 16px; margin-left:auto }
+.mio-options { margin:14px 0 12px; flex-wrap:wrap; gap:9px }
+.mio-options button,.mio-tools button:not(.go) { min-height:34px; border-radius:30px; color:var(--tone); background:#fff; border:1px solid #e1d4f4; padding:6px 12px }
+.mio-options button.is-next { background:#f6f0ff; box-shadow:0 0 0 1px var(--highlight),0 0 0 3px #9369d51c }
+.mio-command { padding:7px 8px 7px 14px; gap:7px; border:1px solid #e3d7f4; box-shadow:0 4px 13px #56387c0c; border-radius:20px; background:white }
+.mio-command:focus-within { border-color:var(--highlight) }
+.mio-command input { width:0; flex:1; font-size:16px; height:38px; border-radius:4px }
+.mio-command .go { min-height:38px; width:38px; border-radius:50%; background:linear-gradient(140deg,#9c7ed5,#7951b4); padding:0 }
+.mio-command .go .icon { width:22px; height:22px; stroke-width:2.2 }
+.mio-content:has(.mio-plan:not([hidden])) .practice-guide { margin-top:15px }
+.mio-ticket { padding:14px 16px; margin-top:14px; background:linear-gradient(110deg,#f5b3d4,#ed9bc6); gap:14px; color:#53223e; border-radius:18px; overflow-wrap:anywhere }
+.mio-ticket .icon { background:#fff4; width:44px; height:48px; color:#702951; padding:10px; border-radius:13px }
+.mio-ticket strong { display:block; font-size:clamp(19px,4.5cqi,26px); font-weight:660; font-variant-numeric:tabular-nums }
+.mio-ticket p { font-weight:570 }
+.mio-ticket small { color:inherit }
+.mio-ticket[data-state="已暂停"],.mio-ticket[data-state="已取消"] { background:#eee9f6; color:#655c77 }
+.mio-ticket[data-state="已送达"] { background:#def4ed; color:#155940 }
+.mio-ticket .icon { color:inherit }
+.mio-receipt,.mio-alt p { margin-top:14px; padding:10px; font-size:var(--small); border:1px solid var(--edge); border-radius:12px; overflow-wrap:anywhere }
+.mio-alt button { margin:13px 0 16px auto }
+.mio-tools { margin-top:15px; flex-wrap:wrap; gap:6px }
+.mio-tools button:not(.go) { border-radius:10px; padding-inline:9px; min-height:36px }
 .mio-tools .go { margin-left:auto }
-.mio-adjust { display:grid; grid-template-columns:1.3fr 1fr; gap:8px; margin-top:8px }
-.mio-adjust label { font-size:13px; min-width:0 }
-.mio-adjust input { width:100%; font-size:15px; background:var(--paper); color:var(--agent); border:1px solid var(--border); border-radius:8px; padding:5px; min-height:38px }
-.mio-adjust .mio-tools { grid-column:1/-1; margin:0 }
+.mio-tools button[data-op=pause].is-next { background:var(--guide-bg) }
+.mio-adjust { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:8px; margin-top:10px }
+.mio-adjust input { width:100%; border:1px solid #d7c9e9; padding:5px; min-height:36px; font-size:15px; color:#3d3050; background:white; border-radius:9px }
+.mio-adjust input.is-next { border-color:var(--highlight); box-shadow:0 0 0 2px #9369d524 }
+.mio-adjust .mio-tools { grid-column:1/-1; margin-top:4px }
 
-/* Workbench uses the dark product workspace rather than a scaled desktop. */
-.pm-workspace { color:#f7f7fa; background:#1b1c20; padding:3.8cqi var(--pad) var(--pad); color-scheme:dark; --pm-muted:#b8bbc6 }
-.pm-path { color:var(--pm-muted); font-size:clamp(12px,2.5cqi,14px); font-weight:530 }
-.pm-path span { color:#8b8d99 }
-.pm-path img { width:22px; height:22px; outline:1px solid #fff3; border-radius:6px }
-.pm-rail { font-size:clamp(11px,2.15cqi,13px); color:#aeb1bd; gap:3cqi; border-bottom:1px solid #ffffff1d; margin:2cqi 0 3cqi; white-space:nowrap; overflow:hidden }
-.pm-rail>* { padding:5px 0 8px; border-bottom:2px solid transparent; font-weight:500; flex:none }
-.pm-rail:not(.advanced) b,.pm-rail.advanced span:first-of-type { color:white; border-bottom-color:currentColor }
-.pm-rail.advanced b { color:#85dfbf }
-.pm-workspace :is(button,input,textarea):focus-visible { outline-color:#a3c5ff }
-.pm-quote,.pm-rule { color:#c8cbd7; margin:6px 0 14px; text-wrap:pretty }
-.pm-picks { display:grid; grid-template-columns:1fr 1fr; gap:8px }
-.pm-picks button { font-size:clamp(12px,2.55cqi,15px); padding:6px 3px; border-radius:8px; background:#292a30; box-shadow:0 0 0 1px inset #404149; min-height:40px }
-.pm-picks button[aria-pressed=true] { color:#e0eaff; background:#253758; box-shadow:0 0 0 1px inset #9fbfff }
-.pm-picks button[aria-pressed=true]::before { content:'✓'; font-weight:700; color:#abcaff }
-.pm-preview,.pm-document { margin:13px 0; padding:3px 3cqi; border:1px solid #3a3c43; border-radius:10px; background:#222328; font-size:clamp(12px,2.4cqi,14px) }
-.pm-preview>div { display:grid; align-items:center; grid-template-columns:minmax(0,1.6fr) 1fr .8fr; gap:5px; padding-block:7px }
-.pm-preview>div+div,.pm-preview p { border-top:1px solid #34353c }
-.pm-preview div:first-child,.pm-act small { color:var(--pm-muted) }
-.pm-preview b { font-weight:500 }
-.pm-unknown span,.pm-preview p { color:#ffd29f }
+/* AIPM Workbench: project list, stage rail and the active document. */
+[data-lab=aipm] .hands {
+  --surface:#1c1d21; --edge:#33343a; --sub:#bcbec7; --button:#f7f7f8; --button-ink:#16171b;
+  --guide-bg:#2b3543; --guide-ink:#e0edff; --highlight:#91bfff;
+  color:#f6f6f7; color-scheme:dark;
+}
+[data-lab=aipm] .practice-head { background:#191a1e }
+.pm-brand img { border-radius:7px; filter:grayscale(1); outline:1px solid #fffc }
+.pm-brand small { border-left:1px solid #fff3; padding-left:10px }
+[data-lab=aipm] .case-teaser { color:#f5f6fa; background:#2b2c30; border-radius:7px; border-color:#404147 }
+.pm-workspace { display:grid; grid-template-columns:clamp(123px,25cqi,153px) minmax(0,1fr) }
+.pm-side { border-right:1px solid #313238; background:#18191d; padding:18px 9px }
+.pm-side>small { padding-inline:6px }
+.pm-side strong { display:flex; gap:5px; padding:9px 5px 14px; font-size:clamp(12px,2.25cqi,14px); font-weight:590; border-bottom:1px solid var(--edge) }
+.pm-side strong .icon { width:15px }
+.pm-rail { display:grid; gap:4px; padding-top:14px; font-size:clamp(12px,2.4cqi,14px); color:var(--sub) }
+.pm-rail>* { padding:8px; font-weight:440; border-radius:7px; white-space:nowrap }
+.pm-rail:not(.advanced) b,.pm-rail.advanced span:first-of-type { background:#303136; color:#fff; font-weight:600; box-shadow:inset 0 0 0 1px #ffffff09 }
+.pm-rail.advanced b { color:#8cddbc }
+.pm-page { padding:3cqi; min-width:0 }
+.pm-page .practice-guide { margin-bottom:14px; border:1px solid #435469; padding-block:6px; gap:8px; padding-left:9px; border-radius:8px }
+.pm-page .step-count { background:#bddaff }
+.pm-page .practice-tip { font-size:var(--small) }
+.pm-page .pm-quote { color:#dbdce1; margin:10px 0 16px; font-size:var(--small); border-left:2px solid #696c78; padding:0 0 0 11px; line-height:1.7 }
+.pm-quote span { font-size:12px; color:var(--sub); margin-bottom:2px }
+.pm-quote mark { background:#e4b4691f; color:#f2cc97; padding-inline:2px }
+.pm-picks { display:grid; grid-template-columns:.93fr 1.07fr; gap:10px }
+.pm-picks button { font-size:var(--small); padding:7px 3px; background:#292a2f; border:1px solid #43464d; min-height:38px; border-radius:7px }
+.pm-picks button.is-next { border-color:#85aadb; box-shadow:0 0 0 3px #769ee31c }
+.pm-picks i { width:12px; height:12px; border:1px solid #b1b2b8; border-radius:50%; flex:none }
+.pm-picks [aria-pressed=true] { background:#eceff6; color:#191a20; border-color:#fff; font-weight:650 }
+.pm-picks [aria-pressed=true] i { border:3.5px solid currentColor }
+.pm-preview,.pm-document { margin:15px 0; padding:2px 11px; border:1px solid #3a3b42; border-radius:9px; background:#222328; font-size:clamp(12px,2.25cqi,14px) }
+.pm-preview>div { display:grid; align-items:center; grid-template-columns:1.72fr 1fr .85fr; gap:5px; padding-block:7px }
+.pm-preview>div+div,.pm-preview p { border-top:1px solid #36373e }
+.pm-preview div:first-child { color:var(--sub) }
+.pm-preview b { font-weight:510 }
+.pm-unknown span,.pm-preview p { color:#f2cc97 }
 .pm-preview p { padding-block:7px }
-.pm-act { margin-top:3cqi; justify-content:space-between }
-.pm-act button { padding-inline:3px }
-.pm-act button.go { background:#f2f4fa; color:#18191f; border-radius:8px; padding-inline:12px }
+.pm-act { margin-top:12px; justify-content:space-between }
+.pm-act button { border-radius:7px; padding:0 4px }
+.pm-act button.go { padding-inline:10px }
+.pm-act .go[aria-disabled=true] { background:#36373c; color:#c3c5cd }
+.pm-act small { font-size:12px }
+.pm-rule { color:#d0d3db; font-size:var(--small); margin:7px 0 12px }
 .pm-field { display:block; font-size:13px; color:#c8cbd7 }
-.pm-field textarea { margin:7px 0 10px; width:100%; padding:9px 12px; resize:vertical; border-radius:9px; border:1px solid #4d4e57; min-height:84px; background:#27282f; color:white; font-size:16px; line-height:1.45 }
-.pm-checks { display:grid; font-size:14px }
-.pm-checks label { display:flex; align-items:center; gap:10px; min-height:34px; cursor:pointer }
-.pm-checks input { margin:0; width:17px; height:17px; accent-color:#bdd2ff; cursor:pointer }
-.pm-review small { color:var(--pm-muted); font:13px var(--mono) }
-.pm-document { padding:3cqi }
-.pm-document p { margin-top:9px; color:#d2d3dd; word-break:break-word; white-space:pre-line }
+.pm-field textarea { margin:6px 0 8px; width:100%; padding:9px; resize:vertical; border-radius:8px; border:1px solid #4d4e57; min-height:84px; background:#27282f; color:white; font-size:14px; line-height:1.5; field-sizing:content; max-height:140px }
+.pm-checks { display:grid; font-size:var(--small) }
+.pm-checks label { display:flex; align-items:center; gap:10px; min-height:33px; cursor:pointer }
+.pm-checks input { margin:0 3px; width:16px; height:16px; accent-color:#bdd2ff; cursor:pointer }
+.pm-checks input.is-next,.pm-field textarea.is-next { box-shadow:0 0 0 2px #91bfff,0 0 0 5px #91bfff22; border-radius:3px }
+.pm-review small { display:inline-flex; align-items:center; gap:5px; margin-left:8px; color:var(--sub); font:12px var(--mono) }
+.pm-document { padding:13px }
+.pm-document p { margin-top:10px; color:#d2d3dd; word-break:break-word; white-space:pre-line }
 .pm-done h3 { color:#98ead0 }
 
-/* Original stove and meal sprites from the restaurant project. */
+/* Duskbell's copper controls, cooking station and end-of-night ledger. */
+[data-lab=duskbell] .hands {
+  --surface:#211520; --edge:#614134; --sub:#edc89b; --button:#eeb878; --button-ink:#2e1521;
+  --guide-bg:#422733; --guide-ink:#ffdfaf; --highlight:#ffd687;
+  color:#f8ddb4; color-scheme:dark; border-radius:14px;
+  --serif:"Songti SC","STSong","Noto Serif CJK SC",serif;
+}
+[data-lab=duskbell] .practice-head { border-bottom-color:#aa7556; background:linear-gradient(115deg,#392031,#211622); min-height:52px; padding-block:8px }
+.grill-brand strong { font-family:var(--serif); letter-spacing:.09em; font-weight:800 }
+.grill-brand small { margin-left:4px }
+[data-lab=duskbell] .case-teaser,[data-lab=duskbell] .hands button:not(.practice-reset,.locate) { background:#38212b; border:1px solid #b57a5e; color:#f7ddb1; box-shadow:0 2px #140d16,inset 0 0 0 2px #321e26; border-radius:3px }
+[data-lab=duskbell] .hands :is(button.go,.grill-times [aria-pressed=true]):not(.practice-reset,.locate) { color:#2d1920; background:linear-gradient(#f6cd91,#edb472); border-color:#ffe3ac; box-shadow:0 2px #140d16,inset 0 0 0 2px #c88854 }
+[data-lab=duskbell] .hands[data-window=false] button.go[data-cook=flip] { background:#3d2028; border-color:#c18260; color:#ffdca7; box-shadow:0 2px #140d16,inset 0 0 0 2px #3c242c }
+[data-lab=duskbell] .hands button.go.is-next:not(.practice-reset,.locate) { box-shadow:0 0 15px #ed914f60,0 0 0 2px #613222,inset 0 0 0 2px #cf9258 }
+.grill-room { background:linear-gradient(115deg,#331f2b,#1c1320); padding-bottom:4px }
 .grill-scene { position:relative; aspect-ratio:16/9; background:#401722 url(assets/grill/cook-table-grill.jpg) center/cover; isolation:isolate; overflow:hidden }
-.grill-badges { position:absolute; inset:4% 3.5% auto; justify-content:space-between; color:#ffe5b7; font-size:clamp(12px,2.4cqi,14px) }
-.grill-badges span { padding:4px 10px; background:#1e101be8; border:1px solid #e9a75f66; border-radius:7px }
+.grill-fire { width:100%; height:100%; position:absolute; inset:0 }
+.grill-scene::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(#160a19be,transparent 27%,transparent 72%,#190e19da); z-index:1 }
+.grill-badges,.grill-caption { position:absolute; z-index:2; color:#ffedc0; text-shadow:0 2px 4px #160917,0 1px 1px #110916 }
+.grill-badges { inset:5.2% var(--pad) auto; justify-content:space-between }
+.grill-badges strong { font:800 clamp(19px,4.2cqi,25px)/1.2 var(--serif) }
+.grill-badges span { font-size:var(--small); font-weight:650; border:1px solid #b77b62; padding:2px 8px; background:#281824dc }
 .grill-food,.grill-plate { left:53.2%; top:59.2%; position:absolute; transform:translate(-50%,-50%); pointer-events:none }
-.grill-food { width:23%; aspect-ratio:240/140; filter:drop-shadow(0 4px 4px #1101166b) }
-.grill-food img { position:absolute; width:100%; height:100%; transition:opacity .1s }
+.grill-food { width:22%; aspect-ratio:240/140; filter:drop-shadow(0 4px 4px #1101166b) }
+.grill-food img { position:absolute; width:100%; height:100%; transition:opacity .09s }
 .grill-food img+img { opacity:0 }
 .grill-plate { width:30%; top:49%; filter:drop-shadow(0 5px 12px #0d0212ad) }
-.grill-scene.plated::before { content:''; position:absolute; inset:0; background:#1b0a1480; z-index:-1 }
-.grill-caption { position:absolute; bottom:4.8%; left:50%; transform:translateX(-50%); width:max-content; max-width:94%; text-align:center; color:#fff0cf; background:#1b0f19e8; box-shadow:0 1px 0 #ffc18b44 inset; border-radius:8px; padding:5px 12px; font-weight:560; font-size:clamp(12px,2.55cqi,15px); line-height:1.4 }
-.grill-cook,.grill-serve,.grill-bill { padding:3cqi var(--pad) }
-.grill-data { justify-content:space-between; font-size:1.08em }
-.grill-data output,.grill-data b { color:var(--secondary); font-weight:600; font-variant-numeric:tabular-nums }
-#roast-heat { appearance:none; width:100%; margin:0; height:36px; cursor:ew-resize; background:linear-gradient(to right,#abb6c6 0 39.9%,#edaa38 40% 65.8%,#af6446 65.9% 87.5%,#673c39 87.6%) no-repeat center/100% 9px; border-radius:6px }
-#roast-heat::-webkit-slider-thumb { appearance:none; height:22px; width:22px; background:#252739; border:3px solid #fff; border-radius:50%; box-shadow:0 0 0 1px #2527398c,0 3px 6px #10132940 }
-#roast-heat::-moz-range-thumb { height:16px; width:16px; background:#252739; border:3px solid #fff; border-radius:50% }
-.grill-scale { display:flex; justify-content:space-between; font-size:12px; margin-top:-4px; color:var(--secondary); position:relative }
-.grill-scale b { position:absolute; left:53%; translate:-50% 0; color:var(--ink); font-weight:560 }
-.grill-buttons { margin-top:13px }
-.grill-buttons button:not(.go) { color:var(--secondary); background:var(--raised) }
-.grill-buttons .go { margin-left:auto; min-width:23% }
-.grill-times { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-block:9px }
-.grill-times button { flex-direction:column; border:1px solid var(--line); gap:1px; padding-inline:1px }
-.grill-times [aria-pressed=true] { color:var(--accent); border-color:currentColor; background:var(--soft) }
-.grill-times small { font-weight:430 }
-.grill-bill dl { margin:9px 0; display:grid; grid-template-columns:repeat(4,1fr); padding:9px 0; text-align:center; border-radius:10px; background:var(--raised) }
-.grill-bill dt { color:var(--secondary); font-size:12px }
-.grill-bill dd { margin:3px 0 0; font:600 18px var(--mono) }
-.grill-bill dl div:last-child dd { color:var(--accent) }
-@container(max-width:455px) {
-  .practice-head { gap:2.4cqi }
-  .practice-head strong { font-size:clamp(14px,4.45cqi,17px) }
-  .hands .case-teaser { font-size:12px; padding:0 8px }
-  .practice-guide { padding-block:12px; gap:7px }
+.grill-scene.plated .grill-fire { display:none }
+.grill-scene.plated::before { content:''; position:absolute; inset:0; background:#1b0a1480 }
+.grill-caption { bottom:4%; left:50%; transform:translateX(-50%); width:max-content; max-width:94%; text-align:center; font-weight:650; font-size:clamp(12px,2.55cqi,15px); background:#1f111acc; border:1px solid #ab7a59a8; padding:4px 12px; letter-spacing:.03em }
+.grill-room .practice-guide { border-block:1px solid #925f47; border-radius:0; padding:8px var(--pad); background:linear-gradient(95deg,#56303c,#3d232c) }
+.grill-room .step-count { border-radius:3px; font-weight:750 }
+.grill-cook,.grill-serve,.grill-bill { padding:12px var(--pad) 14px }
+.grill-data { justify-content:space-between; font-size:1.06em }
+.grill-data output { font-weight:650; font-variant-numeric:tabular-nums; color:#f5c086 }
+.heat-rail { position:relative; margin:0 10px }
+.heat-rail::before { content:""; position:absolute; top:14px; height:10px; left:0; right:0; border-radius:2px; background:linear-gradient(90deg,#876c63 40%,#ffd37e 40% 65.83%,#b46940 65.83% 87.5%,#804039 87.5%); box-shadow:0 0 0 2px #0e0a14,0 0 0 3px #79513a }
+#roast-heat { appearance:none; position:relative; display:block; max-width:none; width:calc(100% + 20px); margin:0 -10px; height:38px; cursor:ew-resize; background:none; border-radius:4px }
+#roast-heat::-webkit-slider-thumb { appearance:none; height:24px; width:20px; background:#ffdfa5; border:2px solid #ffefcc; border-radius:3px; box-shadow:0 0 0 2px #321628,0 3px 7px #0b051c80,inset 0 0 0 3px #ae7544 }
+#roast-heat.is-next::-webkit-slider-thumb { box-shadow:0 0 0 2px #321628,0 0 0 5px #f3be7866,0 1px 13px #ffc065,inset 0 0 0 3px #ae7544 }
+#roast-heat::-moz-range-thumb { height:20px; width:16px; background:#ffd291; border:2px solid #fff2da; border-radius:3px }
+.grill-scale { display:flex; justify-content:space-between; font-size:12px; margin:0 4px; color:#ceb397; position:relative }
+.grill-scale b { position:absolute; left:53%; translate:-50% 0; color:#ffda93; font-weight:580 }
+.grill-buttons { margin-top:12px }
+.grill-buttons .go { margin-left:auto; min-width:25% }
+.grill-times { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-block:4px 14px }
+.grill-times button { flex-direction:column; gap:1px; padding:9px 2px; font-size:1.06em }
+.grill-times small { font-weight:500; color:inherit }
+.grill-bill .grill-data { justify-content:flex-start; gap:12px }
+.grill-bill strong { display:block; font:800 clamp(19px,4.8cqi,30px)/1.4 var(--serif); letter-spacing:.08em }
+.grill-emblem { width:clamp(48px,12cqi,72px) }
+.grill-score { margin-left:auto; text-align:right; border-left:1px solid #835c48; padding-left:14px }
+.grill-score b { display:block; color:#ffdc96; font:800 clamp(28px,6.2cqi,40px)/1.1 var(--serif) }
+.score-track { height:6px; margin:14px 0 23px; background:#110b16; position:relative }
+.score-track i { display:block; height:100%; background:linear-gradient(90deg,#8b5543,#ffde98) }
+.score-track::after { content:'合格 60'; position:absolute; left:60%; top:7px; color:#c9ae8e; font-size:11px; translate:-50% 0 }
+.score-track::before { content:''; position:absolute; left:60%; inset-block:-2px; width:1px; background:#ffedbb }
+.grill-results { display:grid; grid-template-columns:1fr 1fr; gap:4cqi; font-size:var(--small) }
+.grill-results h3 { padding:8px 0; border-bottom:1px solid #644332; font:700 clamp(16px,3cqi,19px)/1.3 var(--serif); color:#ffda99 }
+.grill-reaction { margin:10px 0; padding-left:8px; border-left:2px solid #c59663 }
+.grill-results dl { margin:9px 0 }
+.grill-results dl>div { display:flex; justify-content:space-between; padding-block:3px }
+.grill-results dd { margin:0; font:600 1.1em var(--mono) }
+.grill-results dl>div:last-child { border-top:1px solid #725343; padding-top:9px; margin-top:6px; font-weight:650; color:#ffdc94 }
+.grill-results dl>div:last-child dd { font-size:1.4em }
+.grill-bill .grill-buttons { flex-direction:row-reverse; border-top:1px solid #654439; padding-top:16px }
+@container(max-width:560px) {
+  .pm-brand small { display:none }
+  .mio-tools button:not(.go) { padding-inline:7px }
+  .mio-tools .go { padding-inline:9px }
+}
+@container(max-width:499px) {
+  .pm-workspace { display:block }
+  .pm-side { padding:10px var(--pad); border:0; border-bottom:1px solid var(--edge) }
+  .pm-side>small { display:none }
+  .pm-side strong { padding:0; border:0; font-size:13px }
+  .pm-rail { display:flex; padding-top:6px; gap:4px }
+  .pm-rail :nth-child(n+4) { display:none }
+  .pm-rail>* { padding:4px 7px }
+  .pm-page { padding:var(--pad) }
+  .mio-room { display:flex; flex-direction:column-reverse }
+  .mio-switch { flex-direction:row; justify-content:space-around; gap:10px; border-top:1px solid var(--edge); background:#fff; padding:7px 10% }
+  .mio-switch button { flex:1; background:none; color:var(--tone); min-height:43px; flex-direction:row; gap:8px }
+  .mio-switch button[aria-pressed=true] { background:linear-gradient(135deg,#9e7dd1,#805db4); color:white }
+  .mio-switch button:focus-visible { outline-color:var(--highlight) }
+  .mio-welcome:has(+.mio-chat:not([hidden])) { display:none }
+  .mio-chat { min-height:122px; padding-top:6px }
+  .mio-content { padding-bottom:13px }
+  .mio-agent small,.mio-brand small { font-size:10px }
+  .mio-options,.grill-buttons { gap:7px }
+  .mio-options button,.grill-buttons button,.grill-buttons button.go { padding-inline:8px }
+  .mio-tools .go { min-height:36px }
+  .pm-page .practice-tip { font-size:13px }
+  .pm-picks button { font-size:13px }
+  .practice-guide { padding:7px; gap:7px; min-height:55px }
+  .practice-head { gap:10px }
+  .practice-head .case-teaser { font-size:12px; padding-inline:8px }
+  .practice-head>div { gap:7px }
+  .mio-orb { width:34px; border-radius:13px; gap:4px }
+  .mio-orb i { width:3px; height:7px }
+  .grill-brand small { display:none }
+}
+@container(max-width:374px) {
+  .practice-head .case-teaser .icon { display:none }
+  .practice-head .practice-reset { font-size:12px }
+  .practice-head .case-teaser { padding:0 7px }
+  .practice-head { gap:7px }
+  .mio-brand small { font-size:0 }
+  .mio-brand small::after { content:'本地演示 · 不发通知'; font-size:10px }
   .mio-command input { font-size:14px }
-  .mio-options,.mio-tools,.grill-buttons { gap:5px }
-  .mio-options button,.mio-tools button:not(.go),.grill-buttons button { padding-inline:7px; font-size:12px }
-  .mio-room button.go,.hands .grill-buttons .go { padding-inline:10px }
-  .pm-rail span:nth-child(n+4) { display:none }
-  .pm-act button.go { padding-inline:10px }
-  .pm-picks button { gap:4px }
-}
-@container(max-width:360px) {
-  .mio-options button,.mio-tools button:not(.go) { padding-inline:5px }
-  .mio-room button.go,.pm-act button.go { font-size:12px; padding-inline:7px }
-  .mio-command button .icon,.hands .case-teaser .icon { display:none }
-  .practice-head .practice-reset { font-size:12px; gap:3px }
+  .mio-options button { padding-inline:8px }
+  .mio-tools { gap:5px }
+  .mio-tools button:not(.go) { padding-inline:5px }
   .mio-adjust input { font-size:13px }
-  .pm-act small { font-size:11px }
-}
-@container(min-width:456px) and (max-width:570px) {
-  .pm-rail { gap:2cqi }
-  .pm-rail>* { font-size:12px }
+  .pm-picks button { font-size:12px; gap:4px }
+  .pm-act button.go { padding-inline:7px }
+  .pm-rail>* { padding:3px 5px }
+  .pm-preview { padding-inline:8px }
+  .grill-room .practice-guide { padding-inline:9px }
+  .grill-cook,.grill-serve,.grill-bill { padding:11px 10px }
+  .grill-results { gap:13px }
+  .grill-score { padding-left:9px }
+  .step-count { font-size:11px; padding-inline:6px }
 }
 @media(min-width:1001px) and (max-height:810px) {
   #preview .media { padding-block:12px; gap:5px }
-  #demo-dialog .experience { width:100%; max-width:clamp(435px,100dvh - 226px,550px); margin:auto }
+  #demo-dialog [data-lab=duskbell] { width:100%; max-width:clamp(410px,100dvh - 250px,550px); margin:auto }
   #demo-dialog .practice-head { min-height:48px; padding-block:6px }
-  #demo-dialog .practice-guide { padding-block:10px }
 }
 
 /* Projects and tools */
