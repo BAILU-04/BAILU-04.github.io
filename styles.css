@@ -724,6 +724,28 @@ h3 a:hover, footer .text-link:hover { color: var(--accent) }
 .text-link:hover { text-decoration:underline; text-underline-offset:5px }
 .study, .tool .primary, .proof, .record .links { color:var(--accent) }
 .source { color:var(--secondary); margin-left:auto }
+/* Selected work: separate the product decision from the observed outcome. */
+.work .body > p { max-width:none; margin-bottom:13px }
+.work .meta small { color:var(--accent); background:var(--soft); font-weight:550 }
+.outcome {
+  display:grid; grid-template-columns:max-content minmax(0,1fr); align-items:baseline;
+  gap:12px; padding:11px 14px; margin-top:auto; margin-bottom:6px;
+  border-radius:10px; background:var(--raised); font-size:14px; line-height:1.65;
+  color:var(--secondary); text-wrap:balance; font-variant-numeric:tabular-nums;
+}
+.outcome-label { color:var(--ink); font-size:13px; font-weight:610 }
+.outcome strong { color:var(--accent); font-weight:620; white-space:nowrap }
+.outcome + .links { margin-top:0 }
+.work .body .study { font-weight:600 }
+@media(max-width:900px) {
+  .work .body > p { font-size:15px; line-height:1.74 }
+  .outcome { gap:9px; font-size:13px; padding:10px 12px }
+}
+@media(max-width:360px) {
+  .outcome { display:block }
+  .outcome-label { display:block; margin-bottom:3px }
+}
+
 .more-label { grid-column:1/-1; font-size:23px; padding-top:30px; margin:4px 0 -14px; border-top:1px solid var(--line) }
 .extra { grid-column:1/-1; display:grid; grid-template-columns: minmax(216px,25%) 1fr; gap: 32px; align-items:center }
 .extra .stage { aspect-ratio:1.82 }
