@@ -196,36 +196,61 @@
   let clock = 0;
   let request = 0;
   let start;
-  const prompts = [
-    '画面已经交代了地点。试着只留下赶上车时的那口气。',
-    '让熟悉的座位暗示一段往事，试试不直接写旅行包。',
-    '把视线移到窗外，用白帆的变化写出列车在前进。',
-    '远景留给观众。试试用一句话，暗示终点有人在等。'
-  ];
-  const tryLine = $('#try-line');
-  function guideCaption(changed) {
-    const editing = !form.hidden;
-    const tip = editing ? '可直接改写，在画面上预览。点「完成」只保存这一镜。'
-      : changed ? '改稿已保留。想对比原来的版本？' : prompts[frame];
-    $('#shot-tip').textContent = '第' + '一二三四'[frame] + '镜 · ' + tip;
-    $('#restore-line').hidden = editing || !changed;
-    tryLine.hidden = editing;
-    tryLine.textContent = !changed ? '试改字幕' : frame === film.length - 1 ? '回到首镜' : '下一镜';
+  const filmGuide = createGuide('cinepilot', $('#train'));
+  const keep = $('#keep-line');
+  const suggest = $('#suggest');
+  const playText = $('span',play);
+  const shotNames = film.map(shot => shot.getAttribute('aria-label'));
+  // A saved edit cues all four shots from zero. Seeking still plays from the
+  // position chosen by the visitor, and pausing never loses that position.
+  let review = ''; // queued, playing, finished, or ordinary playback
+  let lastEdited = 0;
+  let savedDraft = null;
+  let selected = false;
+  function changed(i) {
+    return captions[i] !== film[i].dataset.caption;
   }
-  $('#restore-line').addEventListener('click', () => undo.click());
-  tryLine.addEventListener('click', () => {
-    if (captions[frame] !== film[frame].dataset.caption) film[(frame + 1) % film.length].click();
-    else {
-      edit.click();
-      $('#suggest').click();
+  function promptFilm(n,tip,selector) {
+    filmGuide.step(n,selector);
+    filmGuide.say(tip);
+  }
+  function guideCaption() {
+    const shot = '第' + '一二三四'[frame] + '镜';
+    const playing = Boolean(request);
+    if (!form.hidden) {
+      const draft = field.value.trim();
+      const different = draft && draft !== captions[frame];
+      keep.disabled = !different;
+      const action='「'+suggest.textContent+'」';
+      if (different) promptFilm(2, '满意就点「保留改稿」，也可以继续改。','#keep-line');
+      else if (!draft) promptFilm(2,'请输入字幕，或点'+action+'。','#caption-input');
+      else if (savedDraft!==null) promptFilm(2,'点'+action+'找回刚写的字幕。','#suggest');
+      else promptFilm(2,'点'+action+'，或自己写一句。','#suggest');
+      return;
     }
-  });
+    undo.hidden = playing || !changed(frame);
+    const wide = Boolean(review);
+    playText.hidden = !wide;
+    playText.textContent = !wide ? '' : playing ? '暂停' : review==='playing' ? '继续连播' : review==='finished' ? '重播四镜' : '连播四镜';
+    play.title = playText.textContent || (playing?'暂停分镜':clock>=end?'重新播放分镜':'播放分镜');
+    play.setAttribute('aria-label', play.title);
+    $('use',play).setAttribute('href',playing?'#i-pause':'#i-play');
+    if (review==='finished')
+      promptFilm(0,'已播完。可以重播，或再选一镜修改。', '#play');
+    else if (review==='queued')
+      promptFilm(3,'点「连播四镜」看'+shot+'的改稿。','#play');
+    else if (review==='playing')
+      promptFilm(3,playing?'正在连播，留意第'+'一二三四'[lastEdited]+'镜的新字幕。':'已暂停。点「继续连播」看完这段。','#play');
+    else if (playing)
+      promptFilm(1,'看到想改的画面，直接点「编辑字幕」。','#edit');
+    else
+      promptFilm(1,selected ? '点「编辑字幕」修改'+shot+'。' : '点「编辑字幕」，也可以先换一镜。','#edit');
+  }
   function drawCaption() {
     $('#subtitle').textContent = captions[frame];
-    const changed = captions[frame] !== film[frame].dataset.caption;
-    film[frame].classList.toggle('modified', changed);
-    undo.hidden = !changed;
-    guideCaption(changed);
+    const modified = changed(frame);
+    film[frame].classList.toggle('modified', modified);
+    film[frame].setAttribute('aria-label',shotNames[frame] + (modified ? ' · 已修改' : ''));
   }
   function displayFrame() {
     layers.forEach((layer, i) => {
@@ -251,99 +276,119 @@
   }
   function stop() {
     pauseCooking?.();
+    if (!request) return;
     cancelAnimationFrame(request);
     request = 0;
-    $('use', play).setAttribute('href', '#i-play');
-    play.title = clock >= end ? '重新播放分镜' : '播放分镜';
-    play.setAttribute('aria-label', play.title);
+    guideCaption();
   }
   function tick(t) {
     draw(t - start);
     if (clock < end) request = requestAnimationFrame(tick);
-    else stop();
+    else {
+      if (review==='playing') review='finished';
+      stop();
+    }
   }
   play.addEventListener('click', () => {
     if (request) return stop();
-    if (clock >= end) draw(0);
-    start = performance.now() - clock;
-    $('use', play).setAttribute('href', '#i-pause');
-    play.title = '暂停分镜';
-    play.setAttribute('aria-label', play.title);
-    request = requestAnimationFrame(tick);
+    if (review==='queued' || review==='finished') {
+      review='playing';
+      draw(0);
+    } else if (clock>=end) draw(0);
+    start=performance.now()-clock;
+    request=requestAnimationFrame(tick);
+    guideCaption();
   });
+  function seek(time, fromStrip=false) {
+    stop();
+    draw(time);
+    selected=true;
+    review=fromStrip && changed(frame) ? 'queued' : '';
+    if (review) lastEdited=frame;
+    guideCaption();
+  }
   timeline.addEventListener('pointerdown', stop);
-  timeline.addEventListener('input', () => { draw(+timeline.value); stop(); });
+  timeline.addEventListener('input', () => seek(+timeline.value));
   timeline.addEventListener('keydown', e => {
     if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
     e.preventDefault();
-    const next = frame + (['ArrowRight','ArrowUp'].includes(e.key) ? 1 : -1);
-    draw(Math.min(film.length - 1, next) * length);
-    stop();
+    const next=frame+(['ArrowRight','ArrowUp'].includes(e.key)?1:-1);
+    seek(Math.min(film.length-1,next)*length);
   });
   film.forEach((shot,i) => {
-    shot.addEventListener('click', () => {
-      draw(i * length);
-      stop();
-    });
+    shot.addEventListener('click', () => seek(i*length,true));
     shot.addEventListener('keydown', event => {
       if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
       event.preventDefault();
-      let next = (i + (event.key === 'ArrowRight' ? 1 : -1) + film.length) % film.length;
-      if (event.key === 'Home') next = 0;
-      if (event.key === 'End') next = film.length - 1;
+      let next=(i+(event.key==='ArrowRight'?1:-1)+film.length)%film.length;
+      if (event.key==='Home') next=0;
+      if (event.key==='End') next=film.length-1;
       film[next].click();
       film[next].focus({preventScroll:true});
     });
   });
   function previewCaption() {
-    field.setCustomValidity('');
+    const text = field.value.trim();
     $('#caption-count').textContent = field.value.length + ' / ' + field.maxLength;
-    $('#subtitle').textContent = field.value.trim();
+    $('#subtitle').textContent = text;
+    const original = text === film[frame].dataset.line;
+    const canReturn = original && savedDraft !== null;
+    suggest.dataset.action = original ? 'original' : 'sample';
+    suggest.textContent = canReturn ? '回到草稿' : original ? '试用原句' : '试用改稿';
+    $('#example-line').textContent = canReturn ? savedDraft : original ? film[frame].dataset.caption : film[frame].dataset.line;
+    guideCaption();
   }
   edit.addEventListener('click', () => {
     stop();
-    field.value = captions[frame];
-    $('#editing-shot').textContent = '分镜 0' + (frame + 1) + ' · 预览';
-    $('.edit-bar').inert = $('.strips').inert = true;
-    form.hidden = false;
-    guideCaption();
+    savedDraft=null;
+    field.value=captions[frame];
+    $('#editing-shot').textContent='0'+(frame+1);
+    $('.edit-bar').inert=$('.strips').inert=true;
+    form.hidden=false;
     previewCaption();
-    field.focus();
-    field.select();
+    // Let a touch visitor try the example without opening the keyboard.
+    if (matchMedia('(pointer: coarse)').matches) suggest.focus({preventScroll:true});
+    else {
+      field.focus({preventScroll:true});
+      field.select();
+    }
   });
   function endEdit(save) {
-    if (save) captions[frame] = field.value.trim();
-    form.hidden = true;
-    $('.edit-bar').inert = $('.strips').inert = false;
+    if (save) {
+      captions[frame]=field.value.trim();
+      selected=true;
+      review=changed(frame)?'queued':'';
+      lastEdited=frame;
+    }
+    form.hidden=true;
+    $('.edit-bar').inert=$('.strips').inert=false;
     drawCaption();
-    $('#edit-status').textContent = save ? '当前分镜字幕已更新' : '已取消修改';
-    edit.focus({preventScroll:true});
+    guideCaption();
+    $('#edit-status').textContent=save?'当前分镜字幕已更新':'已取消修改';
+    (save && review ? play : edit).focus({preventScroll:true});
   }
-  field.addEventListener('input', () => {
-    $('#editing-shot').textContent = '分镜 0' + (frame + 1) + ' · 预览';
+  field.addEventListener('input',()=>{
+    savedDraft=null;
     previewCaption();
   });
   form.addEventListener('submit', e => {
     e.preventDefault();
-    if (!field.value.trim()) {
-      field.setCustomValidity('请输入字幕，或取消本次修改。');
-      field.reportValidity();
-      return;
-    }
-    endEdit(true);
+    if (!keep.disabled) endEdit(true);
   });
-  $('#suggest').addEventListener('click', () => {
-    field.value = film[frame].dataset.line;
+  suggest.addEventListener('click', () => {
+    const draft=field.value.trim();
+    savedDraft=suggest.dataset.action==='sample' && draft && draft!==captions[frame] && draft!==film[frame].dataset.caption ? draft : null;
+    field.value=$('#example-line').textContent;
     previewCaption();
-    $('#editing-shot').textContent = '改稿预览';
-    field.focus();
-    field.select();
+    if (!keep.disabled) keep.focus({preventScroll:true});
   });
   $('#cancel').addEventListener('click', () => endEdit(false));
   undo.addEventListener('click', () => {
-    captions[frame] = film[frame].dataset.caption;
-    $('#edit-status').textContent = '当前分镜字幕已恢复';
+    captions[frame]=film[frame].dataset.caption;
+    $('#edit-status').textContent='当前分镜字幕已恢复';
+    review='';
     drawCaption();
+    guideCaption();
     edit.focus({preventScroll:true});
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
@@ -522,9 +567,7 @@
 
   // Each exercise lives in one DOM subtree. Opening the case keeps the same
   // draft, edits or cooking progress that the visitor started on the homepage.
-  function setupPractice(id, init) {
-    const panel = labs.get(id);
-    const box = $('.hands', panel);
+  function createGuide(id, box) {
     const tipLine = $('.practice-tip',box);
     const stepCount = $('.step-count',box);
     const locate = $('.locate',box);
@@ -564,8 +607,23 @@
           {outline:'2px solid var(--highlight)',outlineOffset:'1px'}
         ],{duration:540});
     });
+    function say(tip) {
+      if (tipLine.textContent===tip) return;
+      const action=id==='cinepilot' && tip.match(/「[^」]+」/);
+      if (!action) { tipLine.textContent=tip; return; }
+      const label=document.createElement('strong');
+      label.textContent=action[0];
+      tipLine.replaceChildren(tip.slice(0,action.index),label,tip.slice(action.index+label.textContent.length));
+    }
+    return {say,step};
+  }
+
+  function setupPractice(id, init) {
+    const panel = labs.get(id);
+    const box = $('.hands', panel);
+    const {say,step} = createGuide(id,box);
     const {reset,pause} = init(box, (tip, detail) => {
-      if (tipLine.textContent!==tip) tipLine.textContent=tip;
+      say(tip);
       explain(panel,detail,'story');
     }, step);
     $('.practice-reset',box).addEventListener('click',reset);
@@ -1184,6 +1242,7 @@
     openPreview($('#' + link.closest('[data-lab]').dataset.lab));
   }));
   draw(0);
+  guideCaption();
 
   // Build the search index from the same cards and navigation labels.
   const entries = anchors.map((link, i) => ({

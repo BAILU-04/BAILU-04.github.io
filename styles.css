@@ -114,6 +114,7 @@ h1 { font-size: clamp(54px,5.65vw,81px); letter-spacing: .01em; margin: 19px 0 1
 
 /* Caption editor */
 .studio {
+  --button:var(--accent); --button-ink:var(--page); --guide-bg:var(--soft); --guide-ink:var(--ink); --highlight:var(--accent);
   container-type:inline-size;
   min-width:0;
   margin:0;
@@ -136,7 +137,7 @@ h1 { font-size: clamp(54px,5.65vw,81px); letter-spacing: .01em; margin: 19px 0 1
   position:absolute;
   inset:0;
   z-index:-1;
-  background:linear-gradient(180deg,#0a121e8c,transparent 29%,transparent 61%,#070c16a6);
+  background:linear-gradient(180deg,#0a121e8c,transparent 29%,transparent 61%,#070c16bd);
 }
 .still { position:absolute; inset:0; z-index:-2; opacity:0; transition: opacity .28s ease }
 .still.current { opacity:1; z-index:-1 }
@@ -168,84 +169,138 @@ h1 { font-size: clamp(54px,5.65vw,81px); letter-spacing: .01em; margin: 19px 0 1
   text-shadow:0 1px 8px #000b,0 1px 2px #0007;
   letter-spacing:.07em;
 }
-.console-area { position:relative; padding:0 3.5% 3.4%; border-radius:0 0 20px 20px }
-.edit-bar { gap:2.2cqi; height:clamp(54px,10.6cqi,68px) }
-.edit-bar button,#edit-form button { display:flex; align-items:center; justify-content:center; gap:6px; font-weight:560; font-size:14px; border-radius:9px; transition:background .2s, color .2s, transform .2s }
-#play { width:clamp(32px,6.1cqi,39px); aspect-ratio:1; flex:none; background:var(--ink); color:var(--page); border-radius:50%; font-size:16px }
-#play:hover { background:var(--accent); transform:scale(1.045) }
-#play:active { transform:scale(.94) }
-#elapsed,.duration { font:500 12px var(--mono); letter-spacing:-.035em; font-variant-numeric:tabular-nums }
+.console-area {
+  --wash:color-mix(in srgb,var(--accent) 9%,var(--surface));
+  --tint:color-mix(in srgb,var(--accent) 20%,var(--surface));
+  padding:clamp(11px,2.6cqi,16px) 3.5% clamp(15px,3.2cqi,20px);
+  border-radius:0 0 20px 20px;
+  background:linear-gradient(var(--surface),color-mix(in srgb,var(--raised) 56%,var(--surface)));
+}
+.studio .practice-guide {
+  padding:7px 9px 7px 11px;
+  background:linear-gradient(105deg,var(--wash),color-mix(in srgb,var(--soft) 65%,var(--surface)));
+  border:1px solid var(--tint);
+  color:color-mix(in srgb,var(--accent) 38%,var(--ink));
+}
+.studio .step-count { font-size:13px; padding:7px 9px; box-shadow:0 2px 4px #163eb024 }
+.studio .practice-tip { font-size:clamp(13px,2.7cqi,16px); font-weight:610 }
+.studio .practice-tip strong { color:var(--accent); font-weight:680; white-space:nowrap }
+.studio button.locate { display:flex; align-items:center; justify-content:center; gap:5px; font-size:13px; font-weight:570; background:var(--surface); color:var(--accent) }
+.studio .locate:hover { background:var(--soft) }
+.film-controls { display:grid; grid-template-columns:minmax(0,1fr); padding-top:clamp(12px,2.8cqi,18px); gap:clamp(12px,2.8cqi,18px) }
+.edit-bar { grid-area:1/1; gap:2.3cqi; height:40px }
+.edit-bar button,#edit-form button {
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  font-size:14px; line-height:1.35; font-weight:570; white-space:nowrap; flex:none;
+  border-radius:10px; min-height:39px;
+  transition:background .18s, color .18s, transform .18s, box-shadow .18s;
+}
+#play { min-width:39px; border-radius:22px; background:var(--ink); color:var(--page) }
+#play .icon { width:16px; height:16px }
+#play:has(span:not([hidden])) { padding:0 13px; border-radius:10px }
+#play:hover,#edit:hover,#keep-line:enabled:hover,#suggest:hover { filter:brightness(.94) }
+#play:active,#edit:active,#edit-form button:enabled:active { transform:scale(.97) }
+#elapsed,.duration,#editing-shot,#caption-count { font:550 12px var(--mono); letter-spacing:-.04em; font-variant-numeric:tabular-nums }
 .duration { color:var(--secondary) }
 .track { position:relative; display:flex; align-items:center; flex:1; height:40px; min-width:0 }
-.rail { position:relative; width:100%; height:4px; background:var(--line); border-radius:20px }
-#cursor { position:absolute; top:0; bottom:0; left:0; width:0; background:var(--accent); border-radius:inherit }
-#cursor::after { content:''; position:absolute; top:50%; right:0; translate:50% -50%; width:11px; aspect-ratio:1; background:var(--accent); box-shadow:0 0 0 2px var(--surface),0 1px 6px #0b319d40; border-radius:50%; transition:transform .16s }
+.rail { position:relative; width:100%; height:5px; background:color-mix(in srgb,var(--secondary) 22%,var(--surface)); border-radius:20px }
+.rail::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),var(--surface) calc(25% - 2px) 25%); border-radius:inherit }
+#cursor { position:absolute; inset:0 auto 0 0; width:0; background:var(--accent); border-radius:inherit }
+#cursor::after { content:''; position:absolute; top:50%; right:0; z-index:1; translate:50% -50%; width:11px; aspect-ratio:1; background:var(--accent); box-shadow:0 0 0 2px var(--surface),0 2px 7px #0b319d55; border-radius:50%; transition:transform .16s }
 .track:hover #cursor::after, .track:focus-within #cursor::after { transform:scale(1.24) }
 .track:has(:focus-visible) .rail { outline:2px solid var(--accent); outline-offset:6px }
-#timeline { position:absolute; top:0; height:100%; left:-7px; width:calc(100% + 14px); opacity:0; margin:0; cursor:pointer; touch-action:pan-y }
-#edit { height:36px; color:var(--accent); background:var(--soft); padding-inline:12px; white-space:nowrap; font-size:13px }
-#undo { width:27px; height:36px; color:var(--secondary) }
-#edit:hover:hover { background:var(--accent); color:var(--page) }
-#undo:hover { color:var(--accent) }
-.strips { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2cqi }
+#timeline { position:absolute; top:0; height:100%; left:-7px; width:calc(100% + 14px); opacity:0; margin:0; cursor:pointer; touch-action:pan-y; z-index:2 }
+#edit,#suggest { color:var(--accent); background:var(--soft); padding-inline:13px }
+#undo { color:var(--secondary); font-size:13px; gap:4px }
+#undo:hover,#cancel:hover { color:var(--accent) }
+#train :is(#edit,#keep-line,#play,#suggest).is-next {
+  background:var(--accent); color:var(--page);
+  box-shadow:0 0 0 3px var(--tint),0 3px 9px #163eb01f;
+}
+#train button.is-next:focus-visible { outline-offset:4px; outline-width:2px }
+.strips { grid-area:2/1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2.1cqi }
 .strips button {
-  position:relative;
-  isolation:isolate;
-  border-radius:clamp(6px,1.4cqi,10px);
-  width:100%; min-width:0; aspect-ratio:1.93;
-  background:#564437;
-  outline:2px solid transparent;
-  outline-offset:2px;
-  transition:transform .22s,outline-color .22s;
+  position:relative; isolation:isolate; border-radius:clamp(7px,1.65cqi,11px);
+  width:100%; min-width:0; aspect-ratio:1.89; min-height:42px;
+  background:#564437; outline:2px solid transparent; outline-offset:2px;
+  transition:transform .2s,outline-color .2s;
 }
 .strips button::before,.strips button::after { content:''; position:absolute; inset:0; border-radius:inherit; z-index:-2 }
-.strips button::after { z-index:-1; background:linear-gradient(180deg,#0b101509 15%,#10141c1a 50%,#050a1196); transition:opacity .18s }
+.strips button::after { z-index:-1; background:linear-gradient(180deg,#0b101505 20%,#10141c14 45%,#050a11b5); transition:opacity .18s }
 .strips button:hover { transform:translateY(-2px) }
-.strips button:hover::after { opacity:.72 }
+.strips button:hover::after { opacity:.82 }
 .strips button[aria-pressed=true] { outline-color:var(--accent) }
-.strips button:focus-visible { box-shadow:0 0 0 6px var(--soft); outline-color:var(--accent) }
-.strips span { display:flex; align-items:baseline; gap:6px; position:absolute; bottom:8%; left:8%; color:#fff; text-shadow:0 1px 4px #0008; font:500 11px var(--mono) }
-.strips b { font:540 12px -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif }
-.modified i { position:absolute; right:8%; bottom:15%; width:6px; height:6px; border-radius:50%; background:white; box-shadow:0 0 4px #0008 }
-#edit-form { position:absolute; inset:0 3.5% 3.4%; flex-direction:column; justify-content:center; gap:clamp(6px,2cqi,12px); background:var(--surface) }
-.console-area:has(form:not([hidden])) :is(.edit-bar,.strips) { visibility:hidden }
+.strips button:focus-visible { box-shadow:0 0 0 5px var(--tint); outline-color:var(--accent) }
+.strips span { display:flex; align-items:baseline; gap:6px; position:absolute; bottom:8%; left:8%; color:#fff; text-shadow:0 1px 4px #0009; font:550 11px var(--mono) }
+.strips b { font:550 12px -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif }
+.modified i { display:grid; place-items:center; position:absolute; right:5px; top:5px; width:17px; height:17px; border-radius:50%; background:var(--accent); color:var(--page); box-shadow:0 0 0 1px #fff9,0 1px 4px #0004 }
+.modified i::before { content:''; width:7px; height:4px; border:solid currentColor; border-width:0 0 2px 2px; transform:translateY(-1px) rotate(-45deg) }
+.film-controls:has(form:not([hidden])) :is(.edit-bar,.strips) { visibility:hidden }
+#edit-form { grid-area:1/1/3/2; z-index:1; min-width:0; flex-direction:column; justify-content:space-evenly; gap:10px }
 .input-shell,.edit-actions { width:100%; display:flex; align-items:center; gap:10px }
-.input-shell { padding-inline:13px; border-radius:10px; border:1px solid var(--line); background:var(--raised); height:clamp(38px,8cqi,48px) }
-.input-shell:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px var(--soft) }
+.input-shell { flex:1; padding-inline:12px; border-radius:11px; border:1px solid var(--line); background:var(--surface); min-height:42px; max-height:52px }
+.input-shell:focus-within,.input-shell:has(.is-next) { border-color:var(--accent); box-shadow:0 0 0 3px var(--wash) }
 #caption-input { flex:1; min-width:0; font-size:16px; outline:none; color:var(--ink) }
-#caption-count,#editing-shot { font-size:12px; color:var(--secondary) }
-#editing-shot { margin-right:auto }
-#edit-form button { padding:0 12px; height:35px }
-#edit-form [type=submit] { color:var(--page); background:var(--accent) }
-#edit-form #cancel:hover { background:var(--raised) }
+#caption-count { color:var(--secondary); font-weight:450 }
+#editing-shot { color:var(--accent); padding-right:10px; border-right:1px solid var(--line) }
+#example-line { font-size:13px; color:var(--secondary); line-height:1.45; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#cancel { margin-left:auto; padding:0 7px; color:var(--secondary) }
+#keep-line { padding:0 13px; background:var(--soft); color:var(--accent) }
+#keep-line:disabled { color:var(--secondary); background:var(--line); cursor:default }
 .studio noscript a { display:block; padding:15px }
+@container (max-width: 520px) {
+  #undo span { display:none }
+  #undo { min-width:26px }
+  #undo .icon { width:18px; height:18px }
+  .edit-actions { gap:8px }
+  #example-line { font-size:12px }
+  .studio .practice-guide { min-height:57px; padding:7px 8px; gap:8px }
+}
 @container (max-width: 475px) {
   .studio-title { gap:8px; font-size:12px }
   .studio-title span { gap:6px; font-size:16px }
   .studio-title span::after { margin-left:2px }
   .case-teaser { padding:0 9px; font-size:12px; height:32px; gap:4px }
-  .edit-bar { height:54px; gap:9px }
+  .edit-bar { gap:10px }
   #elapsed,.duration { font-size:11px }
-  #edit { font-size:12px; padding-inline:8px; gap:4px; height:32px }
+  .edit-bar button,#edit-form button { min-height:37px; font-size:13px; gap:4px }
+  #edit,#play:has(span:not([hidden])),#suggest,#keep-line { padding-inline:9px }
+  #play { min-width:37px }
+  .edit-bar:has(#play span:not([hidden])) .duration { display:none }
   .strips button { aspect-ratio:1.78 }
   .strips { gap:9px }
   .strips span { gap:4px; font-size:10px }
   .strips b { font-size:11px }
   #subtitle { letter-spacing:.045em; bottom:8% }
-  .input-shell { height:36px }
-  #edit-form button { font-size:13px; height:32px }
+  .studio .step-count { font-size:12px; padding:6px 7px }
+  .studio button.locate { font-size:12px; gap:4px }
+  #example-line { display:none }
+  #editing-shot { padding-right:7px }
+  #caption-count { font-size:11px }
+  .input-shell { padding-inline:9px; gap:8px }
+  .modified i { width:13px; height:13px; top:4px; right:4px }
+  .modified i::before { width:6px; height:3px }
 }
-@container (max-width: 350px) {
-  .duration,.strips b { display:none }
+@container (max-width: 365px) {
   .studio-title .icon { width:15px }
   .studio-title span { font-size:14px }
-  .edit-bar { height:51px }
-  .strips button { aspect-ratio:1.52; min-height:39px }
+  .edit-bar { gap:8px }
+  .strips button { aspect-ratio:1.52 }
+  .studio .practice-guide { min-height:58px }
   .strips button::before { background-size:auto 204% }
-  #edit-form button { padding-inline:7px }
-  #caption-count,#editing-shot { font-size:11px }
-  .edit-actions { gap:2px }
+  .edit-actions { gap:4px }
+  #play:has(span:not([hidden])) { padding-inline:8px }
+  .edit-bar:has(#play span:not([hidden])) #edit svg { display:none }
+  #editing-shot { display:none }
 }
+@container (max-width: 325px) {
+  .duration,.edit-bar:has(#play span:not([hidden])) #elapsed,.strips b { display:none }
+  #edit-form button { padding-inline:7px }
+  .studio .step-count { font-size:11px; padding-inline:6px }
+  .studio .practice-tip { font-size:12px }
+  #undo { min-width:21px }
+}
+
 /* The subtitle exercise and three guided tours share the overview and detail reader. */
 .showcase, .lab { container-type:inline-size; min-width:0 }
 .showcase { align-self:center; width:100% }
@@ -254,12 +309,9 @@ h1 { font-size: clamp(54px,5.65vw,81px); letter-spacing: .01em; margin: 19px 0 1
 .demo-selector button { flex:auto; justify-content:center; gap:7px; font-size:14px; font-weight:560; color:var(--secondary); border-radius:10px; min-height:37px; transition:color .16s,background .16s }
 .demo-selector button:hover { color:var(--accent) }
 .demo-selector [aria-pressed=true] { color:var(--accent); background:var(--surface); box-shadow:0 2px 6px #11203b11,0 0 0 1px #22336509 }
-.film-guide { display:flex; align-items:center; justify-content:space-between; margin:0 3.5% 2.6%; padding:9px 10px 9px 14px; gap:12px; border-radius:12px; background:var(--raised) }
-.film-guide p,.tour-copy p { font-size:clamp(13px,2.5cqi,15px); line-height:1.6; color:var(--secondary); text-wrap:pretty }
-.film-guide p { font-size:clamp(12px,2.35cqi,14px) }
-#try-line,.tour-next { flex:none; border-radius:9px; background:var(--accent); color:var(--page); font-size:14px; font-weight:580; min-height:36px; padding:0 14px }
-#restore-line { margin-left:4px; color:var(--accent); font-weight:580; text-decoration:underline; text-underline-offset:3px }
-#try-line:hover,.tour-next:hover { filter:brightness(.91) }
+.tour-copy p { font-size:clamp(13px,2.5cqi,15px); line-height:1.6; color:var(--secondary); text-wrap:pretty }
+.tour-next { flex:none; border-radius:9px; background:var(--accent); color:var(--page); font-size:14px; font-weight:580; min-height:36px; padding:0 14px }
+.tour-next:hover { filter:brightness(.91) }
 .lab { border-radius:20px; background:var(--surface); box-shadow:0 20px 44px -17px #14233824,0 2px 8px #1516260a,0 0 0 1px var(--line) }
 .tour-head,.tour-tabs,.tour-title,.tour-actions,.tour-actions button:not([hidden]) { display:flex; align-items:center; gap:8px }
 .tour-head,.tour-actions { justify-content:space-between }
@@ -300,9 +352,8 @@ h1 { font-size: clamp(54px,5.65vw,81px); letter-spacing: .01em; margin: 19px 0 1
 .tour-zoom[aria-pressed=true] { color:var(--accent) }
 .tour-next { margin-left:auto }
 @container(max-width:430px) {
-  .film-guide { padding:8px 9px; gap:8px }
-  #try-line,.tour-next,.tour-zoom { font-size:13px }
-  #try-line,.tour-next { padding:0 10px }
+  .tour-next,.tour-zoom { font-size:13px }
+  .tour-next { padding:0 10px }
   .tour-tabs { gap:3.2cqi }
   .tour-tabs button { padding:0 1px }
   .tour-head .case-teaser { padding:0 7px; height:30px }
@@ -356,8 +407,7 @@ h1 { font-size: clamp(54px,5.65vw,81px); letter-spacing: .01em; margin: 19px 0 1
   #full-size { font-size:12px }
 }
 
-/* Compact, interactive views of the three native workspaces. */
-.studio { display:flow-root }
+/* Guided demos share their step indicator, focus control and motion rules. */
 .experience { min-width:0; container-type:inline-size }
 .hands {
   --pad:clamp(12px,3.6cqi,21px); --small:clamp(12px,2.3cqi,14px);
@@ -389,12 +439,12 @@ h1 { font-size: clamp(54px,5.65vw,81px); letter-spacing: .01em; margin: 19px 0 1
 .step-info { min-width:0; display:flex; gap:inherit; align-items:center }
 .step-count { font:650 12px/1.2 var(--mono); letter-spacing:-.04em; flex:none; border-radius:7px; padding:6px 8px; color:var(--button-ink); background:var(--button) }
 .practice-tip { font-size:clamp(13px,2.55cqi,15px); font-weight:590; line-height:1.5 }
-.hands .locate { flex:none; min-width:34px; min-height:34px; padding:0 7px; gap:4px; margin-left:auto; font-size:12px; color:inherit; border:1px solid color-mix(in srgb,currentColor 17%,transparent); border-radius:8px }
-.hands .locate:hover { background:color-mix(in srgb,currentColor 12%,transparent) }
-.hands .locate .icon { width:16px; height:16px }
-@container(max-width:315px) { .hands .locate span { display:none } }
+:is(.hands,.studio) .locate { flex:none; min-width:34px; min-height:34px; padding:0 7px; gap:4px; margin-left:auto; font-size:12px; color:inherit; border:1px solid color-mix(in srgb,currentColor 17%,transparent); border-radius:8px }
+:is(.hands,.studio) .locate:hover { background:color-mix(in srgb,currentColor 12%,transparent) }
+:is(.hands,.studio) .locate .icon { width:16px; height:16px }
+@container(max-width:315px) { :is(.hands,.studio) .locate span { display:none } }
 @media(prefers-reduced-motion:no-preference) {
-  .hands .is-next { animation:point-out .55s ease-out }
+  :is(.hands,.studio) .is-next { animation:point-out .55s ease-out }
   .hands :is(.mio-options,.mio-adjust,.pm-picks,.pm-checks) .is-next { animation:none }
 }
 @keyframes point-out { from { outline:3px solid var(--highlight); outline-offset:6px } to { outline:2px solid transparent; outline-offset:1px } }
@@ -777,13 +827,6 @@ h3 a:hover, footer .text-link:hover { color: var(--accent) }
   #notes h2 span { display:none }
   .note-copy .links { gap:0 12px }
   .note-copy .links a { font-size:12px }
-}
-#suggest { color:var(--accent); background:var(--soft) }
-#suggest:hover { text-decoration:underline }
-@container (max-width:390px) {
-  #edit-form #suggest { padding-inline:6px }
-  #editing-shot { font-size:11px }
-  #edit-form button { padding:0 7px; font-size:12px }
 }
 #contact { padding-block: clamp(54px,6vw,84px); gap:28px }
 #contact p { margin-top:13px; max-width:30em }
