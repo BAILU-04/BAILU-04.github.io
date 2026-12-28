@@ -21,4 +21,6 @@
 
 ## 字幕交互演示
 
-`film/` 中的四张 JPG 来自 [CinePilot 的静态分镜](https://github.com/BAILU-04/CinePilot/tree/main/apps/web/public/studioDemo)。原项目用 ImageGen 制作了四张独立的咖啡分镜，用于预置演示，详见[素材说明](https://github.com/BAILU-04/CinePilot/blob/main/apps/web/public/studioDemo/assetNotes.txt)。本站使用网页压缩版本，并单独绘制时间轴、字幕和控制按钮。
+`film/` 中的四张 WebP 来自 [CinePilot 的静态分镜](https://github.com/BAILU-04/CinePilot/tree/main/apps/web/public/studioDemo)。原项目用 ImageGen 制作了四张独立的咖啡分镜，用于预置演示，详见[素材说明](https://github.com/BAILU-04/CinePilot/blob/main/apps/web/public/studioDemo/assetNotes.txt)。本站使用网页压缩版本，并单独绘制时间轴、字幕和控制按钮。
+
+Mosslume 和暮钟食堂在列表里使用较小的 WebP 预览图，案例中的「查看原图」链接仍指向完整截图。

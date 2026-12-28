@@ -93,6 +93,7 @@
     const isFilm = card.id === 'cinepilot';
     $('#switcher').hidden = !isFilm;
     changeShot(image.src, image.alt, isFilm ? 'cinepilot.webp' : '');
+    $('#original').href = $('#full-size').href = $('.stage', card).href;
     preview.dataset.project = card.id;
     $('#position').textContent = (index + 1) + ' / ' + slides.length;
     $('#project-name').textContent = $('h3', card).textContent;
@@ -153,7 +154,20 @@
   // The four stills and caption track are local to this page.
   const film = all('[data-still]');
   const captions = film.map(shot => shot.dataset.caption);
-  const still = $('#still');
+  // Keep the old frame visible while a new one is loading on a slow connection.
+  const stills = film.map((shot, i) => {
+    const img = i === 0 ? $('#still') : new Image(941, 1672);
+    img.alt = shot.dataset.alt;
+    img.dataset.shot = shot.dataset.still;
+    if (i) {
+      img.hidden = true;
+      img.src = 'assets/film/' + shot.dataset.still + '.webp';
+      $('#still').after(img);
+    }
+    img.addEventListener('load', () => { if (frame === i) displayFrame(); });
+    img.addEventListener('error', () => { if (frame === i) displayFrame(); });
+    return img;
+  });
   const timeline = $('#timeline');
   const play = $('#play');
   const form = $('#edit-form');
@@ -172,6 +186,22 @@
     undo.hidden = !changed;
     $('#edit-status').textContent = changed ? '已改字幕，画面保留' : '静态分镜';
   }
+  function displayFrame() {
+    const img = stills[frame];
+    if (!img.complete || !img.naturalWidth) {
+      edit.disabled = true;
+      undo.hidden = true;
+      $('#subtitle').hidden = true;
+      $('#edit-status').textContent = img.complete ? '分镜加载失败' : '分镜加载中';
+      return;
+    }
+    stills.forEach(item => { item.hidden = item !== img; });
+    if (form.hidden) {
+      edit.disabled = false;
+      $('#subtitle').hidden = false;
+      drawCaption();
+    }
+  }
   function draw(time) {
     clock = Math.min(end, Math.max(0, time));
     timeline.value = String(clock);
@@ -182,11 +212,8 @@
       frame = i;
       const shot = film[i];
       film.forEach(item => item.classList.toggle('active', item === shot));
-      still.src = 'assets/film/' + shot.dataset.still + '.jpg';
-      still.alt = shot.dataset.alt;
-      still.dataset.shot = shot.dataset.still;
-      timeline.setAttribute('aria-valuetext', '第 ' + (frame + 1) + ' 张，共 4 张。' + still.alt);
-      drawCaption();
+      timeline.setAttribute('aria-valuetext', '第 ' + (frame + 1) + ' 张，共 4 张。' + shot.dataset.alt);
+      displayFrame();
     }
   }
   function stop() {
@@ -197,7 +224,8 @@
     play.setAttribute('aria-label', play.title);
   }
   function tick(t) {
-    draw(t - start);
+    if (stills[frame].complete) draw(t - start);
+    else start = t - clock;
     if (clock < end) request = requestAnimationFrame(tick);
     else stop();
   }
