@@ -103,7 +103,9 @@ h1,h2,h3 { line-height: 1.24; font-weight: 680; letter-spacing: -.023em }
 h1 { font-size: clamp(54px,5.65vw,81px); letter-spacing: .01em; margin: 19px 0 11px; line-height: 1.12; gap: .25em }
 .signature { color: var(--accent); width: 1.76em; transform: rotate(-7deg) }
 .subtitle { font-weight: 580; font-size: clamp(25px,2.3vw,32px); letter-spacing: -.015em }
-.intro-copy { margin: 13px 0 28px; text-wrap: pretty; max-width: 25em; color: var(--secondary); font-size: clamp(16px,1.23vw,18px); line-height: 1.84 }
+.intro-copy { margin: 13px 0 28px; text-wrap: pretty; max-width: 28em; color: var(--secondary); font-size: clamp(16px,1.23vw,18px); line-height: 1.84 }
+.intro-copy span { display:block }
+.intro-copy span:last-child { margin-top:.55em; text-wrap:balance }
 .actions { flex-wrap: wrap; gap: 13px }
 .button { border: 1px solid var(--line); height: 48px; padding: 0 21px; border-radius: 11px; font-size: 15px; font-weight: 560; gap: 15px; justify-content: center; transition: background .2s, transform .2s, box-shadow .2s }
 .solid { background: var(--ink); color: var(--page); border-color: transparent }
@@ -738,17 +740,19 @@ h3 a:hover, footer .text-link:hover { color: var(--accent) }
 .tool .meta { font: 500 12px var(--mono); color:var(--accent) }
 #tools .grid { gap:36px 52px }
 /* Design notes: an index on larger screens, individual disclosures on mobile. */
-.note-nav,.note-label,.state-map,.stacks,.stacks > div span { display:flex; align-items:center }
+.note-nav,.note-label,.stacks,.stacks > div span { display:flex; align-items:center }
 .note-nav { gap:8px }
 .note-nav span,.number,.ruler { color:var(--secondary); font:500 12px var(--mono) }
 .note-nav span { margin-right:6px }
 .note-nav button { border:1px solid var(--line); border-radius:50%; width:35px; height:35px }
 .notebook.paired { display:grid; grid-template-columns:minmax(0,36fr) minmax(0,64fr); column-gap:3.4%; align-items:start }
-.record { border-bottom:1px solid var(--line); scroll-margin-top:var(--offset) }
+.record { border-bottom:1px solid var(--line) }
 .record:last-child { border:0 }
 .record summary { display:grid; grid-template-columns:31px minmax(0,1fr) 21px; padding:17px 10px; align-items:center; gap:4px 10px; font-size:clamp(15px,1.37vw,17px); font-weight:580; line-height:1.48; cursor:pointer; list-style:none; border-radius:13px }
 .record summary::-webkit-details-marker { display:none }
 .note-topic { font-size:13px; color:var(--secondary); font-weight:500 }
+.note-topic em { display:inline-block; font-style:normal }
+.note-topic em::before { content:"·"; margin:0 7px }
 .record summary span:nth-child(3) { grid-column:2 }
 .record .number { grid-row:1/3; justify-self:center; font-size:13px }
 .record summary .icon { grid-column:3; grid-row:1/3; color:var(--secondary); width:16px; transition:transform .2s }
@@ -768,6 +772,23 @@ h3 a:hover, footer .text-link:hover { color: var(--accent) }
 .note-copy dl { display:grid; grid-template-columns:max-content 1fr; gap:10px 18px; margin:17px 0 }
 .note-copy dt { font-weight:600; color:var(--ink) }
 .note-copy dd { margin:0 }
+.note-copy dd strong { font-weight:590; color:var(--ink) }
+.note-copy h3, .record summary span:nth-child(3) { text-wrap:balance }
+.note-copy .facts { padding:9px 4% }
+.facts table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:clamp(13px,2.4cqi,14px); line-height:1.55 }
+.facts :is(th,td) { padding:7px 0; text-align:center; font-weight:450 }
+.facts thead th { color:var(--secondary); font-size:.92em }
+.facts tbody tr { border-top:1px solid var(--line) }
+.facts tbody th { color:var(--ink); font-weight:530 }
+.facts th:first-child { text-align:left }
+.facts :is(th,td):last-child { text-align:right }
+.facts td:last-child { color:var(--accent); font-weight:620 }
+@container (max-width:360px) {
+  .note-copy .facts { padding:7px 3% }
+  .facts table { font-size:12px }
+  .facts :is(th,td) { padding:7px 2px }
+  .facts :is(th,td):first-child, .facts :is(th,td):last-child { white-space:nowrap }
+}
 .note-copy .links { border-top:1px solid var(--line); padding-top:10px; gap:6px 20px }
 .note-copy .links a { font-size:14px; font-weight:510 }
 .note-copy .links .open-note-case { color:var(--accent); font-weight:610; margin-right:auto }
@@ -782,19 +803,20 @@ h3 a:hover, footer .text-link:hover { color: var(--accent) }
 .frames i:nth-child(4) { background-position:100% 100% }
 .clip-track span { background:var(--line); font-size:12px; text-align:center; line-height:29px; border-radius:5px }
 .clip-track span:first-child { color:var(--page); background:var(--accent) }
-.state-map,.stacks { justify-content:space-between; gap:2cqi }
-.state-map div,.stacks > div { flex:1; display:grid; text-align:center; gap:4px }
-.state-map div { border:1px solid var(--line); border-radius:10px; background:var(--surface); padding:9px 0 }
-.state-map span,.stacks b { font-size:13px }
-.state-map .marked { background:var(--soft); border-color:var(--accent) }
-.state-map .marked b,.state-map .marked span { color:var(--accent) }
-.comparison { display:grid; grid-template-columns:max-content 1fr max-content; align-items:center; gap:10px 12px }
-.comparison div { display:flex; gap:3px }
-.comparison span { flex:1; text-align:center; border-radius:6px; background:var(--line); color:var(--ink); line-height:32px; font-size:13px }
-.comparison div span:last-child { background:#2354d1; color:white }
-.comparison strong:first-of-type { color:var(--accent) }
+.stacks { justify-content:space-between; gap:2cqi }
+.stacks > div { flex:1; display:grid; text-align:center; gap:4px }
+.stacks b { font-size:13px }
 .stacks > div span { justify-content:center; padding-left:1cqi }
 .stacks i { margin-left:-1.25cqi; width:clamp(16px,5.7cqi,33px); aspect-ratio:2/3; border-radius:4px; background:var(--accent); border:2px solid var(--page); box-shadow:0 2px 4px #1725571a }
+@media(min-width:901px) and (max-height:800px) {
+  #notes { padding-top:24px }
+  #notes .heading { margin-bottom:18px }
+  #note-reader { padding:20px 26px 12px }
+  .note-copy dl { margin:12px 0; row-gap:8px }
+  .note-copy .links { padding-top:6px }
+  .paired .record summary { padding-block:15px }
+  .diagram { margin:13px 0; padding-block:13px }
+}
 @media(max-width:900px) {
   .record summary { padding:16px 0; gap:4px; font-size:16px }
   .record .number { justify-self:start }
@@ -813,12 +835,8 @@ h3 a:hover, footer .text-link:hover { color: var(--accent) }
   .note-copy .links { gap:0 10px }
   .note-copy .links a { font-size:13px; gap:3px }
   .diagram { padding:12px 3%; min-height:100px }
-  .diagram b,.diagram span,.comparison strong { font-size:12px }
+  .diagram b,.diagram span { font-size:12px }
   .timing { column-gap:9px }
-  .comparison { column-gap:8px }
-  .state-map .icon { width:12px }
-  .state-map div { min-width:0 }
-  .state-map span { font-size:11px }
 }
 
 #notes .heading { flex-direction:row; align-items:center }
@@ -918,7 +936,8 @@ dialog[open] { animation: open .16s ease-out }
   h1 { font-size:clamp(43px,5.7vw,52px) }
   .subtitle { font-size:22px }
   .intro-copy { font-size:15px; margin:10px 0 20px }
-  .intro-copy br { display:none }
+  .intro-copy span:not(:last-child) { display:inline }
+  .intro-copy { text-wrap:balance }
   .heading { gap:12px }
   h2 { gap:10px; font-size:26px }
   h2 span { font-size:13px }
