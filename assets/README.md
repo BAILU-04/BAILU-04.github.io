@@ -34,4 +34,14 @@
 | --- | --- |
 | [MioBot 手机端](https://github.com/BAILU-04/MioBot/tree/main/docs/images) | `mobile-memory`、`mobile-tasks`、`mobile-chat`。桌面端沿用 `miobot.webp`。 |
 | [AIPM Workbench](https://github.com/BAILU-04/AIPM-Workbench/tree/main/docs/assets) | `overview`、`development`、`development-project`、`blueprint`、`blueprint-library` |
+| [Mosslume 营地事务](https://github.com/BAILU-04/Mosslume/tree/main/docs/media) | `camp-panel` 展示派工界面，`camp-receipt` 和 `camp-world` 展示面粉搬运回执和营地。交谈时使用原有的 `mosslume.webp`。 |
 | [暮钟食堂](https://github.com/BAILU-04/duskbell-tavern/tree/main/docs/screenshots) | 第 2 夜使用 `live-praise` 和 `perfect-result`，第 4 夜使用 `live-complaint` 和 `failed-result`。 |
+
+## 互动案例实现
+
+`cases/caseTools.js` 将四项练习用到的模块打包为本地脚本，无需向外部服务发送输入。
+
+- [CinePilot 字幕时间轴](https://github.com/BAILU-04/CinePilot/blob/main/apps/web/src/pages/workspace/panels/director/subtitleTrack.ts)按当前字幕和镜头时长导出 [WebVTT](https://www.w3.org/TR/webvtt1/)。
+- [MioBot 称呼筛选](https://github.com/BAILU-04/MioBot/blob/main/shared/preferred-name.mjs)优先使用当前助手的最新明确偏好。
+- [AIPM Workbench 验收对比](https://github.com/BAILU-04/AIPM-Workbench/blob/main/app/criteria-review.mjs)使用 [jsdiff](https://github.com/kpdecker/jsdiff) 9.0.0 显示文字变化，保留 [BSD 许可](cases/LICENSE.jsdiff)。
+- [Mosslume 营地练习](https://github.com/BAILU-04/Mosslume/tree/main/docs/camp)使用 [Robot](https://github.com/matthewp/robot) 1.4.0 处理任务状态，保留 [BSD 许可](cases/LICENSE.robot3)。制作数量来自原型实测，搬运现货是对照推演。

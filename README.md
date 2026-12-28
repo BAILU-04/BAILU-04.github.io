@@ -6,10 +6,10 @@
 
 | 案例 | 体验方式 |
 | --- | --- |
-| [CinePilot](https://bailu-04.github.io/#case-cinepilot) | 在《海岸列车》中选一镜，自行改写字幕或试用示例。保留改稿后从头连播四镜，随时可单独恢复原句。 |
-| [MioBot](https://bailu-04.github.io/#case-miobot) | 用对话设一次性提醒，补充时间、改期、暂停，模拟到点收消息。 |
-| [AIPM Workbench](https://bailu-04.github.io/#case-aipm) | 处理访谈里的信息缺口，核对待办、改写验收标准，下载自己的 PRD。 |
-| [暮钟食堂](https://bailu-04.github.io/#case-duskbell) | 调节肋排两面的火候，选择上菜时间，比较评分与净收益。也可以[试玩完整游戏](https://bailu-04.github.io/duskbell-tavern/)。 |
+| [CinePilot](https://bailu-04.github.io/#case-cinepilot) | 在《海岸列车》中选一镜，自行改写字幕或试用示例。保留改稿后从头连播四镜，随时可单独恢复原句，还能导出四镜 WebVTT 字幕。 |
+| [MioBot](https://bailu-04.github.io/#case-miobot) | 用对话设一次性提醒，补充时间、改期、暂停，模拟到点收消息。在「记忆」更正称呼，用新对话核对。 |
+| [AIPM Workbench](https://bailu-04.github.io/#case-aipm) | 处理访谈里的信息缺口，核对待办、改写验收标准，再次验收时查看两版差异，下载带版本号的 PRD。 |
+| [Mosslume](https://bailu-04.github.io/#case-mosslume) | 比较搬运现货和制作新面包。派工后找伙伴交谈，继续交接和配送，读档核对库存。 |
 
 四个练习都在浏览器中运行。输入和选择只保留到刷新前，不发送系统提醒、不调用模型，也不改写游戏存档。AIPM 提供 Markdown 文档下载。四个案例都会逐步提示操作。点「定位」可以找到当前控件。后三个案例还可切换到「实机导览」对照项目原有界面。
 

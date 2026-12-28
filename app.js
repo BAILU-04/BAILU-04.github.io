@@ -167,7 +167,11 @@
     showMedia(active ? 'story' : 'screen');
     if (card.id==='cinepilot') updateFilmNote();
   }
-  for (const button of shots) button.addEventListener('click', () => showMedia(button.dataset.shot));
+  for (const button of shots) button.addEventListener('click', () => {
+    showMedia(button.dataset.shot);
+    preview.scrollTop = 0;
+    $('.detail', preview).scrollTop = 0;
+  });
 
   // The four stills and caption track are local to this page.
   const film = all('[data-still]');
@@ -189,6 +193,14 @@
   const form = $('#edit-form');
   const field = $('#caption-input');
   const edit = $('#edit');
+  const exportButton = $('#vtt');
+  exportButton.addEventListener('click',()=>{
+    const track = caseTools.subtitleTrack(captions.map((subtitle, i)=>({
+      start:i*length/1000, version:{duration:length/1000,subtitle}
+    })));
+    caseTools.downloadSubtitles(track,'海岸列车');
+    promptFilm(0,'已生成四镜字幕文件，画面与时长保持不变。','#vtt');
+  });
   const undo = $('#undo');
   const end = Number(timeline.max);
   const length = end / film.length;
@@ -228,6 +240,7 @@
       else promptFilm(2,'点'+action+'，或自己写一句。','#suggest');
       return;
     }
+    exportButton.hidden = playing || !captions.some((_,i)=>changed(i));
     undo.hidden = playing || !changed(frame);
     const wide = Boolean(review);
     playText.hidden = !wide;
@@ -236,7 +249,7 @@
     play.setAttribute('aria-label', play.title);
     $('use',play).setAttribute('href',playing?'#i-pause':'#i-play');
     if (review==='finished')
-      promptFilm(0,'已播完。可以重播，或再选一镜修改。', '#play');
+      promptFilm(0,'已播完。点「导出字幕」保存四镜改稿。', '#vtt');
     else if (review==='queued')
       promptFilm(3,'点「连播四镜」看'+shot+'的改稿。','#play');
     else if (review==='playing')
@@ -480,6 +493,17 @@
         hint:'左侧是项目文件，右侧已打开《Agent Blueprint 使用引导》。',
         detail:'在「17 个组件与资料」里，用户能边查找文件边读文档。切换文件时，左侧的目录保留在原位。' }
     ],
+    mosslume: [
+      {tab:0,src:'camp-panel',title:'营地事务 · 安排工作',box:[23.5,18,25,17],next:1,action:'查看交付记录',
+       hint:'点选高亮区域，查看搬运和制作两种指令。',
+       detail:'0.6.2 营地事务面板。玩家指定负责的伙伴、来源箱和目标箱，制作时还要选择工作台。'},
+      {tab:1,src:'camp-receipt',title:'工单 · 核对送达数量',box:[49.5,23.5,24,16],next:2,action:'回到营地',
+       hint:'查看右侧已交付数量。这里记录的是前一单搬运的 20 份面粉。',
+       detail:'0.6.1 实机记录。来源箱原有 100 份面粉，搬走 20 份后还剩 80 份。网页练习从这里开始。'},
+      {tab:2,src:'camp-world',title:'营地 · 伙伴的反馈',box:[77.4,24,19,12],next:0,action:'查看营地事务',
+       hint:'放大伙伴头顶的气泡，对照刚才的入库记录。',
+       detail:'伙伴在面粉送达后告诉玩家结果。切回「动手试试」，用余下的面粉安排两位伙伴新做 6 份面包。'}
+    ],
     duskbell: [
       { tab:0, src:'live-praise', title:'第 2 夜 · 客人好评', box:[18,45,16,7], focus:[9,35,35,34], next:1, action:'翻开账本',
         hint:'上菜 1/1，满意度 95 分。点击客人的好评，看打烊时拿了多少奖金。',
@@ -656,7 +680,50 @@
     const alternate=$('.mio-alt',box);
     const jump=$('button',alternate);
     const receipt=$('.mio-receipt',box);
+    const namePanel = $('.mio-name',box);
+    const nameField = $('input',namePanel);
+    const recall = $('.mio-recall',box);
+    const saveName = $('.save-name',box);
+    const askName = $('.ask-name',box);
+    let records = [];
+    function restartNames() {
+      nameField.value='小满';
+      records=[{memory:{assistantId:'daily',content:'以后叫我阿晴'},at:1}];
+      recall.textContent='上一次聊天，你让我叫你「阿晴」。';
+    }
+    function namesGuide() {
+      const saved = records.length>1;
+      step(saved?2:1,saved?'.ask-name':'.save-name');
+      guide(saved?'点「新对话」核对称呼。':'改一个称呼，再点「保存称呼」。','只在本页使用示例昵称。助手按时间和归属筛选当前称呼，旧记录仍可管理。');
+    }
+    namePanel.addEventListener('submit', e=>{
+      e.preventDefault();
+      const content='以后叫我'+nameField.value.trim();
+      const name=caseTools.preferredName(content);
+      if (!name) {
+        guide('请填一个简短的示例昵称。','练习只处理明确、单一的称呼。');
+        step(1,'.mio-name input');
+        return;
+      }
+      records.unshift({memory:{assistantId:'daily',content},at:records.length+1});
+      recall.textContent='已更新为「'+name+'」。试试换个对话。';
+      namesGuide();
+    });
+    askName.addEventListener('click',()=>{
+      const [record]=caseTools.activePreferences(records,'daily');
+      recall.textContent='新对话 · '+caseTools.preferredName(record.memory.content)+'，今天想一起做什么？';
+      step(0,'.save-name');
+      guide('已按最近一次设置称呼你。','练习只保留本次页面的状态。可以再次更正，或切回「聊天」体验一次性提醒。');
+    });
+    nameField.addEventListener('input',()=>{ step(1,'.save-name');guide('点「保存称呼」确认更改。','输入中的内容不参与回忆，保存后才会生效。'); });
     function switchTab(page) {
+      namePanel.hidden=page!=='name';
+      if (!namePanel.hidden) {
+        for (const tab of tabs) tab.setAttribute('aria-pressed',String(tab.dataset.mio==='name'));
+        chat.hidden=composer.hidden=plan.hidden=alternate.hidden=welcome.hidden=true;
+        namesGuide();
+        return;
+      }
       const inbox = page==='chat';
       const showAlternate = inbox ? !!task : !task;
       for (const tab of tabs) tab.setAttribute('aria-pressed',String(tab.dataset.mio===page));
@@ -720,6 +787,7 @@
       }
     }
     function reset() {
+      restartNames();
       pending = task = null;
       chat.replaceChildren();
       composer.hidden = false;
@@ -854,7 +922,7 @@
     const checks = all('[type=checkbox]',box);
     const field = $('textarea',box);
     const action = name => $('[data-pm='+name+']',box);
-    let policy, drafts, approved;
+    let policy, drafts, approved, previous;
     function show(step) {
       decision.hidden=step!==0;
       review.hidden=step!==1;
@@ -875,7 +943,7 @@
       if (!key) guide('先选一条规则，看看第二条待办会去哪。','原话里有两件事，但只有一条写了负责人和截止日。先明确怎么处理缺失信息，再验收需求文档。');
       else guide(key==='flag'?'两条都保留。核对预览后，点「验收当前阶段」。':'暂存了第二条。核对后，点「验收当前阶段」。',options[key].rule);
     }
-    function reset() { drafts = {}; show(0);choose(null); }
+    function reset() { previous=null; drafts = {}; show(0);choose(null); }
     for (const b of choices) b.addEventListener('click',()=>choose(b.dataset.policy));
     action('report').addEventListener('click',()=>{
       if (!policy) {
@@ -916,21 +984,39 @@
         remaining[0].focus({preventScroll:true});
         return;
       }
-      approved = {rule:options[policy].rule,criteria:field.value.trim()};
+      approved = caseTools.acceptCriteria(previous, policy, options[policy].rule, field.value);
+      $('.pm-done h3',box).textContent='PRD 已确认 · V'+approved.revision;
+      const changes=$('.changes',box);
+      changes.hidden=!previous;
+      changes.replaceChildren();
+      if (previous) {
+        changes.append(approved.ruleChanged?'处理规则已变。':'处理规则未变。');
+        const different=approved.criteria!==previous.criteria;
+        changes.append(different?'验收标准改动如下。':'验收标准未变。');
+        if (different) {
+          changes.append(document.createElement('br'));
+          for (const {kind,text} of approved.delta) {
+            const word=document.createElement(kind==='add'?'ins':kind==='remove'?'del':'span');
+            word.textContent=text;
+            changes.append(word);
+          }
+        }
+      }
+      previous=approved;
       $('.pm-result',box).textContent=approved.rule;
       $('.pm-criteria',box).textContent=approved.criteria;
       show(2);
       step(0,'[data-pm=download]');
-      guide('已通过验收。下载你的 PRD，或返回修改。','本次验收只覆盖示例需求。返回修改会重新打开 PRD 体检，原先的勾选随之失效。');
+      guide('下载 PRD，或重新编辑并验收，对比两版。','本次验收只覆盖示例需求。返回修改会重新打开 PRD 体检，原先的勾选随之失效。');
     });
     action('revise').addEventListener('click',()=>{show(0);choose(policy);});
     action('download').addEventListener('click',()=>{
       if (!approved) return;
-      const doc = ['# 访谈纪要助手 · PRD','作品集本地练习 · 已确认需求，下一阶段为技术适配。','## 目标','帮助访谈人员把原话整理成有负责人和截止日的待办。','## 输入示例',$('.pm-quote',box).textContent,'## 处理规则',approved.rule,'## 待办预览','- 交新版原型 · 小林 · 周五',policy==='hold'?'- 待确认区 · 修改登录页文案':'- 修改登录页文案 · 待确认 · 待确认','## 验收标准',approved.criteria.split(/\r?\n/).map(line=>'    '+line).join('\n')].join('\n\n');
+      const doc = ['# 访谈纪要助手 · PRD V'+approved.revision,'作品集本地练习 · 已确认需求，下一阶段为技术适配。','## 目标','帮助访谈人员把原话整理成有负责人和截止日的待办。','## 输入示例',$('.pm-quote',box).textContent,'## 处理规则',approved.rule,'## 待办预览','- 交新版原型 · 小林 · 周五',policy==='hold'?'- 待确认区 · 修改登录页文案':'- 修改登录页文案 · 待确认 · 待确认','## 验收标准',approved.criteria.split(/\r?\n/).map(line=>'    '+line).join('\n')].join('\n\n');
       const file = URL.createObjectURL(new Blob([doc+'\n'],{type:'text/markdown;charset=utf-8'}));
       const anchor = document.createElement('a');
       anchor.href = file;
-      anchor.download = '访谈纪要助手-PRD.md';
+      anchor.download = '访谈纪要助手-PRD-V'+approved.revision+'.md';
       box.append(anchor); anchor.click(); anchor.remove();
       setTimeout(()=>URL.revokeObjectURL(file),30000);
     });
@@ -1227,6 +1313,79 @@
     for(const b of all('[data-cook=retry]',box)) b.addEventListener('click',start);
     return {reset(){last=null;start();},pause};
   }
+  function setupCamp(box, guide, step) {
+    const choices = all('[data-job]', box);
+    const main = $('.camp-next', box);
+    const side = $('.camp-side', box);
+    const scene = $('.camp-view img', box);
+    let order;
+    function draw(c) {
+      const {phase:p,mode} = c;
+      const craft = mode === 'craft';
+      box.dataset.phase = p;
+      for (const button of choices) {
+        button.disabled = p !== 'plan';
+        button.setAttribute('aria-pressed', String(button.dataset.job === mode));
+      }
+      const phases = {
+        plan: [
+          1, '待安排','assign','安排这项工作',craft?'主工做 6 份面包，助手负责送货。':'搬运只会取走现货。试试「制作并交付」。',
+          craft?'主工和助手各一人。每份面包用 2 份面粉，制作 6 份需要 12 份面粉。':'玩家想新做 6 份面包。来源箱里正好有 7 份现货，你也可以先搬一次，再比较两种做法。'
+        ],
+        working: [
+          2,'主工制作中','handoff','交给助手','试着和伙伴交谈，或直接交给助手。',
+          '交谈会暂停工作，结束后继续。主工在工作台做好面包，放回来源箱，助手只领取这次新做的 6 份。'
+        ],
+        talking: [
+          2,'工作已暂停','close','结束交谈','交谈期间暂停。结束后接着做。',
+          '玩家可以随时找伙伴说话。交谈时保留当前任务，谈完继续，无须重新安排。'
+        ],
+        carrying: [
+          3,craft?'助手配送中':'伙伴搬运中','deliver','送到目标箱',craft?'助手已接手 6 份。查看送达结果。':'取走现货 6 份。送达后对比库存。',
+          craft?'主工用掉 12 份面粉，助手已取走这批新面包。目标箱还没收到，任务仍在进行。':'来源箱剩下 1 份面包，面粉没有减少。搬运只改变物品的位置。'
+        ],
+        done: [
+          0,craft?'已交付 6 份':'已搬运 6 份',craft?'reload':'compare',craft?'读档核对':'改试制作',craft?'新做 6 份已到箱。读档再核对。':'送到 6 份，却没有新做。再试制作。',
+          craft?'送达数和制作数都达到 6。网页将还原这张已完成的工单，核对库存和送达记录。':'只看目标箱也有 6 份。对照制作记录就会发现，原来的面包只剩 1 份。点「改试制作」恢复初始库存。'
+        ],
+        checked: [
+          0,'读档已核对','restart','再试一次','新做 6 份，送达 6 份，原有 7 份还在。',
+          '已完成的工单读档后仍然完成。制作只消耗了 12 份面粉，目标箱也没有重复入库。'
+        ]
+      };
+      const [number,status,action,cta,tip,detail] = phases[p];
+      const talking = p === 'talking';
+      const source = talking ? 'assets/mosslume.webp' : 'assets/tours/camp-world.webp';
+      if (scene.getAttribute('src') !== source) scene.src = source;
+      scene.alt = talking ? '营地夜晚，玩家与林叔的实机对话示例' : '营地实机，海岛木屋前的工作台与储物箱';
+      $('.camp-view span',box).textContent = talking ? '伙伴交谈 · 实机示例' : '营地事务 · 实机场景';
+      $('.camp-recipe', box).textContent = !craft ? '搬运现有面包 6 份，面粉不变。' :
+        '主工用 12 份面粉做面包，助手送货。';
+      const counts=[c.flour,c.stock,c.crafted,c.delivered];
+      all('.camp-stock dd',box).forEach((el,i)=>{el.textContent = String(counts[i]);});
+      $('.camp-phase',box).textContent = status;
+      main.dataset.action=action;
+      main.textContent=cta;
+      side.hidden=p!=='working';
+      step(number,p==='plan'&&!craft?'[data-job=craft]':'.camp-next');
+      guide(tip,detail);
+    }
+    function reset() {order=caseTools.campOrder();draw(order.read());}
+    for (const button of choices) button.addEventListener('click',()=>draw(order.send('choose',button.dataset.job)));
+    side.addEventListener('click',()=>{draw(order.send('talk'));main.focus({preventScroll:true});});
+    main.addEventListener('click',()=>{
+      const action=main.dataset.action;
+      if (action==='restart') return reset();
+      if (action==='compare') {
+        order=caseTools.campOrder();
+        return draw(order.send('choose','craft'));
+      }
+      draw(order.send(action));
+    });
+    return {reset};
+  }
+  setupPractice('mosslume',setupCamp);
+
   setupPractice('miobot',setupReminder);
   setupPractice('aipm',setupWorkbench);
   setupPractice('duskbell',setupKitchen);
