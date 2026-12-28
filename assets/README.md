@@ -14,4 +14,6 @@
 
 头像由柴佳丽提供。保留的 Glass UI、Pop、Wild Talker 图片来自相应公开项目。第三方素材与上游代码的权利和来源见各项目仓库。
 
-首页的 `desk.svg` 为本页绘制的橘猫与小熊面包插画，呼应头像。
+- [六阶段开发界面](https://github.com/BAILU-04/AIPM-Workbench/blob/main/docs/assets/development-project.png)用于 AIPM Workbench 的案例预览。
+- [节点画布](https://github.com/BAILU-04/CinePilot/blob/main/docs/images/canvas.png)与剪辑界面都来自 CinePilot。
+- 本站的品牌标记和线条背景由内嵌矢量路径绘制。

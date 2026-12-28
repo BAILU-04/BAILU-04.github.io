@@ -20,7 +20,6 @@
     root.dataset.theme = dark ? 'dark' : 'light';
     theme.title = dark ? '切换到浅色 (D)' : '切换到深色 (D)';
     theme.setAttribute('aria-label', theme.title);
-    $('meta[name="theme-color"]').content = dark ? '#1d1b29' : '#fffbf5';
   }
   setTheme(root.dataset.theme === 'dark');
   theme.addEventListener('click', () => {
@@ -69,7 +68,7 @@
   function filterWorks(group) {
     for (const button of filters) button.setAttribute('aria-pressed', String(button.dataset.filter === group));
     for (const card of works) card.hidden = group !== 'all' && group !== card.dataset.group;
-    $('#count').textContent = '已显示 ' + works.filter(card => !card.hidden).length + ' 个作品';
+    $('#count').textContent = '已显示 ' + works.filter(card => !card.hidden).length + ' 个项目';
     scheduleUpdate();
   }
   filters.forEach(button => button.addEventListener('click', () => filterWorks(button.dataset.filter)));
@@ -87,8 +86,12 @@
     $('#original').href = image.src;
     $('#position').textContent = (index + 1) + ' / ' + slides.length;
     $('#project-name').textContent = $('h3', card).textContent;
-    $('#description').textContent = info ? info.content.textContent : $('p', card).textContent;
-    $('#project-links').replaceChildren(...all('.links a', card).map(a => a.cloneNode(true)));
+    const description = $('#description');
+    description.replaceChildren(info ? info.content.cloneNode(true) : $('p', card).cloneNode(true));
+    const links = $('#project-links');
+    links.replaceChildren(...all('.links a', card).map(a => a.cloneNode(true)));
+    const proof = $('.proof', description);
+    if (proof) links.insertBefore(proof, $('.source', links));
     $('#previous').hidden = $('#next').hidden = slides.length < 2;
     preview.scrollTop = 0;
   }
@@ -100,6 +103,7 @@
     $('.close-dialog', preview).focus({preventScroll: true});
   }
   for (const card of cards) {
+    $('.study', card)?.addEventListener('click', () => openPreview(card));
     const stage = $('.stage', card);
     stage.setAttribute('aria-haspopup', 'dialog');
     stage.addEventListener('click', event => {
@@ -120,14 +124,27 @@
     });
   }
 
-  // The optional terminal searches the same projects and sections as the page.
+  // Switch between two original CinePilot screens without playing an animation.
+  const frame = $('.frame');
+  const shots = all('[data-shot]');
+  for (const button of shots) {
+    button.addEventListener('click', () => {
+      for (const option of shots) option.setAttribute('aria-pressed', String(option === button));
+      frame.href = 'assets/' + button.dataset.shot;
+      $('img', frame).src = frame.href;
+      $('img', frame).alt = 'CinePilot · ' + button.textContent;
+      frame.setAttribute('aria-label', '查看 CinePilot ' + button.textContent + '原图');
+    });
+  }
+
+  // Build the search index from the same cards and navigation labels.
   const entries = anchors.map((link, i) => ({
     name: link.textContent, type: '栏目 ' + (i + 1), keywords: link.hash,
     run() { link.click(); }
   })).concat(cards.map(card => ({
     name: $('h3', card).textContent,
     type: card.classList.contains('work') ? '作品' : '工具',
-    keywords: [card.id, $('.meta', card).textContent, $('p', card).textContent, $('.source', card).pathname].join(' '),
+    keywords: [card.id, $('template', card)?.content.textContent || '', $('.meta', card).textContent, $('p', card).textContent, $('.source', card).pathname].join(' '),
     run() {
       if (card.hidden) filterWorks('all');
       $('.stage', card).focus({preventScroll: true});

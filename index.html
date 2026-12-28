@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fffbf5">
+  <meta name="theme-color" content="#0a1222">
   <title>柴佳丽 BAILU · AI 产品设计与交互作品集</title>
   <meta name="description" content="柴佳丽的 UI 与交互设计作品集。查看 AI 工作台、视频剪辑工具、个人助手和游戏的实际界面，阅读设计记录或直接试玩。">
   <meta property="og:title" content="柴佳丽 BAILU · AI 产品设计与交互作品集">
-  <meta property="og:description" content="从创作工作台到小小食堂，看看每一步操作会发生什么。">
+  <meta property="og:description" content="AI 工作流、视频创作与个人助手的产品方案、交互选择和测试记录。">
   <meta property="og:type" content="website">
-  <link rel="icon" href="assets/avatar.png">
+  <link rel="icon" href="assets/mark.svg">
   <script>
     try {
       const choice = localStorage.getItem('bailu-theme');
@@ -18,8 +18,8 @@
       }
     } catch {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=desk1">
-  <script src="app.js?v=desk1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=folio2">
+  <script src="app.js?v=folio2" defer></script>
 </head>
 <body>
   <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -44,106 +44,200 @@
     <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></symbol>
     <symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
     <symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
   </defs></svg>
-  <a class="skip" href="#works">跳到精选作品</a>
+  <a class="skip" href="#works">跳到项目案例</a>
   <header>
     <div class="wrap topbar">
-      <a class="brand" href="#about"><img src="assets/avatar.png" alt="" width="40" height="40">BAILU<span>.</span></a>
+      <a class="brand" href="#about"><img src="assets/mark.svg" alt="" width="34" height="34">BAILU</a>
       <nav id="main-nav" aria-label="页内导航">
-        <a href="#about">首页</a>
-        <a href="#works">作品</a>
+        <a href="#about">概览</a>
+        <a href="#works">项目案例</a>
         <a href="#tools">工具</a>
         <a href="#notes">设计记录</a>
         <a href="#contact">联系</a>
       </nav>
       <div class="controls">
-        <button class="command enhanced" id="search" title="打开快捷搜索 (⌘ K / Ctrl K)" aria-label="打开快捷搜索" aria-haspopup="dialog"><svg class="icon term" aria-hidden="true"><use href="#i-term"/></svg><kbd>⌘ K</kbd></button>
+        <button class="command enhanced" id="search" title="打开快捷搜索 (⌘ K / Ctrl K)" aria-label="打开快捷搜索" aria-haspopup="dialog"><svg class="icon find" aria-hidden="true"><use href="#i-find"/></svg><kbd>⌘ K</kbd></button>
         <button class="icon-btn enhanced" id="theme" title="切换主题" aria-label="切换主题"><svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
-        <a class="icon-btn" href="https://github.com/BAILU-04" title="GitHub 主页" aria-label="GitHub 主页"><svg class="icon github" aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a class="icon-btn gh" href="https://github.com/BAILU-04" title="GitHub 主页" aria-label="GitHub 主页"><svg class="icon github" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
         <button type="button" class="icon-btn enhanced" id="menu" aria-label="展开导航" title="展开导航" aria-expanded="false" aria-controls="main-nav"><svg class="icon menu" aria-hidden="true"><use href="#i-menu"/></svg></button>
       </div>
     </div>
   </header>
   <main>
-    <section id="about" class="wrap hero" aria-labelledby="name">
-      <div class="intro">
-        <div class="eyebrow">AI Product Design</div>
-        <h1 id="name">柴佳丽 <span>BAILU</span></h1>
-        <p class="subtitle">专注 AI 产品的界面设计与交互体验</p>
-        <p class="intro-copy">我做创作工具、个人助手，也做小游戏。<br>让每一步看得懂，做错了也能轻松退回。</p>
-        <div class="actions">
-          <a href="#works" class="button purple">浏览作品<svg class="icon down" aria-hidden="true"><use href="#i-down"/></svg></a>
-          <a href="#notes" class="button outline">设计记录<svg class="icon note" aria-hidden="true"><use href="#i-note"/></svg></a>
+    <section id="about" class="opening" aria-labelledby="name">
+      <div class="wrap hero">
+        <div class="intro">
+          <div class="eyebrow">AI Product Portfolio</div>
+          <h1 id="name">柴佳丽 <span>BAILU</span></h1>
+          <p class="subtitle">AI 产品设计与交互体验</p>
+          <p class="intro-copy">我为产品经理和视频创作者设计 AI 工具。<br>从需求拆解到交互设计和验收，我关注用户如何检查结果、修改局部并保留已有版本。</p>
+          <div class="actions">
+            <a href="#works" class="button solid">查看项目案例<svg class="icon down" aria-hidden="true"><use href="#i-down"/></svg></a>
+            <a href="#notes" class="button outline">设计与验证记录<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
         </div>
+        <figure class="spotlight">
+          <a href="assets/cinepilot.webp" class="frame" aria-label="查看 CinePilot 剪辑界面原图">
+            <img src="assets/cinepilot.webp" width="1440" height="871" fetchpriority="high" alt="CinePilot 的视频预览、时间轴和字幕编辑界面">
+            <span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span>
+          </a>
+          <figcaption>
+            <a href="https://bailu-04.github.io/CinePilot/">CinePilot<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a>
+            <div class="switcher enhanced" role="group" aria-label="切换 CinePilot 实机画面">
+              <button data-shot="cinepilot.webp" aria-pressed="true">剪辑时间轴</button>
+              <button data-shot="canvas.png" aria-pressed="false">节点画布</button>
+            </div>
+          </figcaption>
+        </figure>
       </div>
-      <img class="art" fetchpriority="high" src="assets/desk.svg" alt="橘猫和小熊面包陪我一起画界面" width="680" height="440">
     </section>
     <section class="wrap block" id="works">
       <div class="heading">
-        <div><div class="eyebrow">Selected work</div><h2>精选作品</h2></div>
-        <div class="filters enhanced" role="group" aria-label="按类别筛选作品"><button type="button" data-filter="all" aria-pressed="true">全部<span>6</span></button><button type="button" data-filter="ai" aria-pressed="false">AI 产品<span>3</span></button><button type="button" data-filter="game" aria-pressed="false">游戏<span>2</span></button><button type="button" data-filter="web" aria-pressed="false">交互网页<span>1</span></button></div>
+        <div><div class="eyebrow">Selected work</div><h2>项目案例</h2></div>
+        <div class="filters enhanced" role="group" aria-label="按类别筛选项目"><button type="button" data-filter="all" aria-pressed="true">全部<span>6</span></button><button type="button" data-filter="ai" aria-pressed="false">AI 产品<span>3</span></button><button type="button" data-filter="game" aria-pressed="false">游戏<span>2</span></button><button type="button" data-filter="web" aria-pressed="false">交互网页<span>1</span></button></div>
       </div>
       <span class="sr-only" id="count" role="status"></span>
       <div class="grid">
       <article class="card work" id="aipm" data-group="ai">
-        <a href="assets/aipm-workbench.webp" class="stage lilac" aria-label="放大预览AIPM Workbench"><img src="assets/aipm-workbench.webp" alt="AIPM Workbench · 任务列表、对话与产物面板" loading="eager" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
         <div class="body">
-          <div class="meta">Agent 工作台 · macOS</div>
+          <div class="meta"><span>01</span>AI Agent · macOS</div>
           <h3><a href="https://bailu-04.github.io/AIPM-Workbench/">AIPM Workbench</a></h3>
-          <p>把需求、执行进度和交付文件放在一起，随时回看 Agent 做过的每一步。</p>
-          <template>一个任务可能产出好几个文件。回放时可以沿着任务进度找回每一步的产物和版本，继续写代码、整理调研或制作视频。</template>
-          <div class="links"><a href="https://bailu-04.github.io/AIPM-Workbench/" class="text-link primary">看任务回放<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/AIPM-Workbench" class="text-link source"><svg class="icon code" aria-hidden="true"><use href="#i-code"/></svg>源码</a></div>
+          <p>我把产品研发拆成六个阶段。每个阶段都能查看文件和运行结果，由用户确认是否继续。</p>
+          <div class="links">
+            <button type="button" class="text-link study enhanced" aria-haspopup="dialog" aria-label="阅读 AIPM Workbench 案例">阅读案例<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <a href="https://bailu-04.github.io/AIPM-Workbench/" class="text-link primary">看任务回放<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/AIPM-Workbench" class="text-link source"><svg class="icon code" aria-hidden="true"><use href="#i-code"/></svg>源码</a>
+          </div>
         </div>
+        <a href="assets/development-project.png" class="stage" aria-label="放大预览AIPM Workbench">
+          <img src="assets/development-project.png" alt="AIPM Workbench · 六阶段产品开发页与产物检查入口" loading="eager" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span>
+        </a>
+        <template>
+          <h3>模型执行完毕，结果就能交付吗？</h3>
+          <dl>
+            <dt>我的职责</dt><dd>需求取舍、交互设计、功能整合与迭代验收，采用 AI 辅助开发。</dd>
+            <dt>使用场景</dt><dd>产品经理需要检查代码、文件和实际页面。只读聊天里的完成提示，很难判断能否进入下一阶段。</dd>
+            <dt>交互设计</dt><dd>把需求梳理、技术选型、后端原型、前端、上线部署和验收分开。对话用于发起任务，产物页用于核查文件，阶段确认交给用户。</dd>
+            <dt>验证记录</dt><dd>Blueprint 的一次迭代完成了两次运行，生成 V2 后仍可查看 V1。静态审阅保留了“待复核”状态。</dd>
+          </dl>
+          <a class="text-link proof" href="https://github.com/BAILU-04/AIPM-Workbench/blob/main/docs/EVIDENCE.md">版本验证<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a>
+        </template>
       </article>
       <article class="card work" id="cinepilot" data-group="ai">
-        <a href="assets/cinepilot.webp" class="stage peach" aria-label="放大预览CinePilot"><img src="assets/cinepilot.webp" alt="CinePilot · 视频预览、片段时间轴与字幕编辑器" loading="eager" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
         <div class="body">
-          <div class="meta">AI 视频创作 · 本地 Demo</div>
+          <div class="meta"><span>02</span>AIGC 视频 · 本地 Demo</div>
           <h3><a href="https://bailu-04.github.io/CinePilot/">CinePilot</a></h3>
-          <p>从分镜到时间轴，逐个比较镜头版本，改一句字幕也能沿用原片。</p>
-          <template>角色和分镜在节点画布里整理。某个镜头不合适时，可以单独重做，选好版本再放进时间轴，加字幕和配乐，最后导出 MP4。实际生成需要在本地配置模型。</template>
-          <div class="links"><a href="https://bailu-04.github.io/CinePilot/" class="text-link primary">看实机界面<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/CinePilot" class="text-link source"><svg class="icon code" aria-hidden="true"><use href="#i-code"/></svg>源码</a></div>
+          <p>节点画布管理角色、素材和镜头，时间轴处理字幕与配乐。修改文字时沿用原片。</p>
+          <div class="links">
+            <button type="button" class="text-link study enhanced" aria-haspopup="dialog" aria-label="阅读 CinePilot 案例">阅读案例<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <a href="https://bailu-04.github.io/CinePilot/" class="text-link primary">看实机界面<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/CinePilot" class="text-link source"><svg class="icon code" aria-hidden="true"><use href="#i-code"/></svg>源码</a>
+          </div>
         </div>
+        <a href="assets/canvas.png" class="stage" aria-label="放大预览CinePilot">
+          <img src="assets/canvas.png" alt="CinePilot · 节点画布与文本引用关系" loading="eager" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span>
+        </a>
+        <template>
+          <h3>改一句字幕，需要重做整段视频吗？</h3>
+          <dl>
+            <dt>使用场景</dt><dd>修改字幕属于剪辑操作。若与生成镜头混在同一流程里，创作者很难预判哪些素材会被重做。</dd>
+            <dt>交互设计</dt><dd>把镜头版本留在节点画布，选定后加入成片。在时间轴上修改字幕内容和出现区间，复用原视频素材。</dd>
+            <dt>验证记录</dt><dd>一次 5 秒样片验收中，字幕在 0.5 至 4 秒显示，没有新增图片或视频生成任务。导出的 1080p MP4 通过解码与浏览器播放检查。</dd>
+          </dl>
+          <a class="text-link proof" href="https://github.com/BAILU-04/CinePilot/blob/main/docs/verification.md">导出验证<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a>
+        </template>
       </article>
       <article class="card work" id="miobot" data-group="ai">
-        <a href="assets/miobot.webp" class="stage mint" aria-label="放大预览MioBot"><img src="assets/miobot.webp" alt="MioBot · 个人助手的离线演示对话" loading="eager" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
         <div class="body">
-          <div class="meta">个人 AI 助手 · 源码预览</div>
+          <div class="meta"><span>03</span>个人 AI 助手 · 源码预览</div>
           <h3><a href="https://github.com/BAILU-04/MioBot#readme">MioBot</a></h3>
-          <p>在同一段对话里设定助手偏好、保存跨会话记忆，或安排一次提醒。</p>
-          <template>在对话中设置人设、记忆和一次性提醒，让助手在下一次会话继续使用偏好。支持多模型、联网、macOS 桌面和浏览器，图中为离线演示。</template>
-          <div class="links"><a href="https://github.com/BAILU-04/MioBot#readme" class="text-link primary">运行说明<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/MioBot" class="text-link source"><svg class="icon code" aria-hidden="true"><use href="#i-code"/></svg>源码</a></div>
+          <p>电脑和手机共用会话。重新连接时读取已有结果，避免重复发送消息或新建提醒。</p>
+          <div class="links">
+            <button type="button" class="text-link study enhanced" aria-haspopup="dialog" aria-label="阅读 MioBot 案例">阅读案例<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <a href="https://github.com/BAILU-04/MioBot#readme" class="text-link primary">运行说明<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/MioBot" class="text-link source"><svg class="icon code" aria-hidden="true"><use href="#i-code"/></svg>源码</a>
+          </div>
         </div>
+        <a href="assets/miobot.webp" class="stage" aria-label="放大预览MioBot">
+          <img src="assets/miobot.webp" alt="MioBot · 个人助手的离线演示界面" loading="lazy" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span>
+        </a>
+        <template>
+          <h3>锁屏再回来，消息会重复发送吗？</h3>
+          <dl>
+            <dt>使用场景</dt><dd>手机锁屏或切换网络后，用户不确定上次请求是否被接受。直接重发可能重复创建提醒。</dd>
+            <dt>交互设计</dt><dd>把已接收的请求交给后台继续执行。手机重新连接时读取已有结果，用户手动停止才取消。</dd>
+            <dt>当前范围</dt><dd>手机端的提醒进入聊天和收件箱。系统推送尚未接通，截图展示的是离线模拟数据。</dd>
+          </dl>
+          <a class="text-link proof" href="https://github.com/BAILU-04/MioBot/blob/main/docs/MOBILE.md">跨端说明<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a>
+        </template>
       </article>
       <article class="card work" id="duskbell" data-group="game">
-        <a href="assets/duskbell.png" class="stage butter" aria-label="放大预览暮钟食堂"><img src="assets/duskbell.png" alt="暮钟食堂 · 夜间餐厅与顾客反馈" loading="lazy" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
         <div class="body">
-          <div class="meta">狩猎经营 · 网页游戏</div>
+          <div class="meta"><span>04</span>经营游戏 · 在线试玩</div>
           <h3><a href="https://bailu-04.github.io/duskbell-tavern/">暮钟食堂</a></h3>
-          <p>白天去狩猎，晚上开食堂。分配有限的食材，在菜品质量和客人耐心之间取舍。</p>
-          <template>两张订单需要同一种食材，先做哪一道？顾客会根据料理品质和等待时间打分。收店后可以把净收益用来升级装备、改良菜谱或招募员工。推荐使用电脑和键鼠。</template>
-          <div class="links"><a href="https://bailu-04.github.io/duskbell-tavern/" class="text-link primary">在线试玩<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/duskbell-tavern" class="text-link source"><svg class="icon code" aria-hidden="true"><use href="#i-code"/></svg>源码</a></div>
+          <p>把等待、出餐和料理品质反映在评分里，再用夜间账本展示赔付与净收益。</p>
+          <div class="links">
+            <button type="button" class="text-link study enhanced" aria-haspopup="dialog" aria-label="阅读 暮钟食堂 案例">阅读案例<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <a href="https://bailu-04.github.io/duskbell-tavern/" class="text-link primary">在线试玩<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/duskbell-tavern" class="text-link source"><svg class="icon code" aria-hidden="true"><use href="#i-code"/></svg>源码</a>
+          </div>
         </div>
+        <a href="assets/duskbell.png" class="stage" aria-label="放大预览暮钟食堂">
+          <img src="assets/duskbell.png" alt="暮钟食堂 · 夜间餐厅的顾客反馈" loading="lazy" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span>
+        </a>
+        <template>
+          <h3>顾客为什么给出差评？</h3>
+          <dl>
+            <dt>使用场景</dt><dd>当食材有限、订单同时到来时，玩家需要理解先做哪道菜对经营结果的影响。</dd>
+            <dt>交互设计</dt><dd>白天狩猎决定晚上的菜单。评分关联等待情况、料理品质和是否收到餐品，夜间结算拆分收入、损坏、赔付和工资。</dd>
+            <dt>体验方式</dt><dd>可以在试玩中对照不同出餐顺序，查看评价与最终账本。建议使用电脑和键鼠。</dd>
+          </dl>
+          <a class="text-link proof" href="https://github.com/BAILU-04/duskbell-tavern/blob/main/RELEASE_NOTES.md">版本记录<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a>
+        </template>
       </article>
       <article class="card work" id="baiyao" data-group="game">
-        <a href="assets/baiyao.webp" class="stage sky" aria-label="放大预览百妖牌馆 · 十三张"><img src="assets/baiyao.webp" alt="百妖牌馆 · 十三张 · 十三张实机牌桌" loading="lazy" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
         <div class="body">
-          <div class="meta">卡牌闯关 · 可玩原型</div>
+          <div class="meta"><span>05</span>卡牌策略 · 可玩原型</div>
           <h3><a href="https://bailu-04.github.io/baiyao-card-house/game-thirteen/">百妖牌馆 · 十三张</a></h3>
-          <p>把十三张牌排成三墩，搭配符令和奇珍，挑战妖怪牌馆的 36 局牌桌。</p>
-          <template>把手牌分到前、中、后三墩，再用符令和奇珍调整策略。12 章之间可以在商店和祭坛补给，进度会自动保存。推荐电脑横屏试玩。</template>
-          <div class="links"><a href="https://bailu-04.github.io/baiyao-card-house/game-thirteen/" class="text-link primary">在线试玩<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/baiyao-card-house" class="text-link source"><svg class="icon code" aria-hidden="true"><use href="#i-code"/></svg>源码</a></div>
+          <p>在前、中、后三墩之间安排手牌，用符令和奇珍调整策略，逐局闯关。</p>
+          <div class="links">
+            <button type="button" class="text-link study enhanced" aria-haspopup="dialog" aria-label="阅读 百妖牌馆 · 十三张 案例">阅读案例<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <a href="https://bailu-04.github.io/baiyao-card-house/game-thirteen/" class="text-link primary">在线试玩<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/baiyao-card-house" class="text-link source"><svg class="icon code" aria-hidden="true"><use href="#i-code"/></svg>源码</a>
+          </div>
         </div>
+        <a href="assets/baiyao.webp" class="stage" aria-label="放大预览百妖牌馆 · 十三张">
+          <img src="assets/baiyao.webp" alt="百妖牌馆 · 十三张 · 十三张实机牌桌" loading="lazy" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span>
+        </a>
+        <template>
+          <h3>怎样把十三张牌分到三墩？</h3>
+          <dl>
+            <dt>使用场景</dt><dd>玩家要在有限的手牌中同时考虑三墩的牌型和顺序。</dd>
+            <dt>交互设计</dt><dd>在牌桌上直接安排前、中、后三墩，局间通过商店、祭坛和道具调整策略。</dd>
+            <dt>体验方式</dt><dd>原型包含 12 章、36 局和自动存档。建议用电脑横屏试玩。</dd>
+          </dl>
+          <a class="text-link proof" href="https://github.com/BAILU-04/baiyao-card-house/blob/main/game-thirteen/README.md">规则说明<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a>
+        </template>
       </article>
       <article class="card work" id="challenge" data-group="web">
-        <a href="assets/mcd-challenge.webp" class="stage rose" aria-label="放大预览麦麦点餐挑战"><img src="assets/mcd-challenge.webp" alt="麦麦点餐挑战 · 手机端点餐选择题" loading="lazy" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
         <div class="body">
-          <div class="meta">点餐问答 · 手机网页</div>
+          <div class="meta"><span>06</span>MCP · 移动网页</div>
           <h3><a href="https://bailu-04.github.io/mcd-order-challenge/">麦麦点餐挑战</a></h3>
-          <p>五道题试试你会不会点餐。答完展开历史报价，看看哪里还能省。</p>
-          <template>每道题先给出预算、可替换的餐品和优惠条件，再让你做选择。展开答案能看到官方 MCP 的历史实测记录，最后可以复盘和分享成绩。仅回放历史数据，不实时查价或下单。</template>
-          <div class="links"><a href="https://bailu-04.github.io/mcd-order-challenge/" class="text-link primary">手机试玩<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/mcd-order-challenge" class="text-link source"><svg class="icon code" aria-hidden="true"><use href="#i-code"/></svg>源码</a></div>
+          <p>把预算、替换和优惠条件拆成五道题，答完后可以回看每个选项对应的历史报价。</p>
+          <div class="links">
+            <button type="button" class="text-link study enhanced" aria-haspopup="dialog" aria-label="阅读 麦麦点餐挑战 案例">阅读案例<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <a href="https://bailu-04.github.io/mcd-order-challenge/" class="text-link primary">手机试玩<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/mcd-order-challenge" class="text-link source"><svg class="icon code" aria-hidden="true"><use href="#i-code"/></svg>源码</a>
+          </div>
         </div>
+        <a href="assets/mcd-challenge.webp" class="stage" aria-label="放大预览麦麦点餐挑战">
+          <img src="assets/mcd-challenge.webp" alt="麦麦点餐挑战 · 手机端选择题" loading="lazy" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span>
+        </a>
+        <template>
+          <h3>套餐真的更划算吗？</h3>
+          <dl>
+            <dt>使用场景</dt><dd>换餐和优惠条件叠加后，用户往往无法从单品标价判断整单花费。</dd>
+            <dt>交互设计</dt><dd>先按给定预算做选择，再展开官方 MCP 的历史实测结果，最后复盘和分享成绩。</dd>
+            <dt>当前范围</dt><dd>这里只回放已记录的报价，不实时查价或下单。</dd>
+          </dl>
+          <a class="text-link proof" href="https://github.com/BAILU-04/mcd-order-challenge#readme">项目说明<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a>
+        </template>
       </article>
       </div>
     </section>
@@ -151,7 +245,7 @@
       <div class="heading"><div><div class="eyebrow">Toolkit</div><h2>工具与 Skill</h2></div></div>
       <div class="grid">
       <article class="card tool" id="migrate" data-group="skill">
-        <a href="assets/mcd-migrate.svg" class="stage butter" aria-label="放大预览麦麦老样子迁移助手"><img src="assets/mcd-migrate.svg" alt="麦麦老样子迁移助手 · 跨店餐单比较流程" loading="lazy" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
+        <a href="assets/mcd-migrate.svg" class="stage" aria-label="放大预览麦麦老样子迁移助手"><img src="assets/mcd-migrate.svg" alt="麦麦老样子迁移助手 · 跨店餐单比较流程" loading="lazy" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
         <div class="body">
           <div class="meta">MCP / Skill</div>
           <h3><a href="https://bailu-04.github.io/mcd-usual-migrate/">麦麦老样子迁移助手</a></h3>
@@ -161,7 +255,7 @@
         </div>
       </article>
       <article class="card tool" id="glass" data-group="skill">
-        <a href="assets/glass-ui.png" class="stage sky" aria-label="放大预览Glass UI"><img src="assets/glass-ui.png" alt="Glass UI · 玻璃材质效果" loading="lazy" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
+        <a href="assets/glass-ui.png" class="stage" aria-label="放大预览Glass UI"><img src="assets/glass-ui.png" alt="Glass UI · 玻璃材质效果" loading="lazy" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
         <div class="body">
           <div class="meta">Web / Desktop</div>
           <h3><a href="https://bailu-04.github.io/glass-ui/assets/web/demo.html">Glass UI</a></h3>
@@ -171,7 +265,7 @@
         </div>
       </article>
       <article class="card tool" id="pop" data-group="tool">
-        <a href="assets/Pop.png" class="stage lilac" aria-label="放大预览Pop"><img src="assets/Pop.png" alt="Pop · 取词和翻译面板" loading="lazy" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
+        <a href="assets/Pop.png" class="stage" aria-label="放大预览Pop"><img src="assets/Pop.png" alt="Pop · 取词和翻译面板" loading="lazy" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
         <div class="body">
           <div class="meta">macOS 15+</div>
           <h3><a href="https://bailu-04.github.io/Pop/download.html?format=dmg">Pop</a></h3>
@@ -181,7 +275,7 @@
         </div>
       </article>
       <article class="card tool" id="talker" data-group="tool">
-        <a href="assets/wild-talker.png" class="stage mint" aria-label="放大预览万能说客"><img src="assets/wild-talker.png" alt="万能说客 · 双语翻译界面" loading="lazy" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
+        <a href="assets/wild-talker.png" class="stage" aria-label="放大预览万能说客"><img src="assets/wild-talker.png" alt="万能说客 · 双语翻译界面" loading="lazy" decoding="async"><span class="zoom"><svg class="icon expand" aria-hidden="true"><use href="#i-expand"/></svg></span></a>
         <div class="body">
           <div class="meta">Chrome / Edge</div>
           <h3><a href="https://github.com/BAILU-04/wild-talker/releases/latest">万能说客</a></h3>
@@ -193,10 +287,10 @@
       </div>
     </section>
     <section class="wrap block" id="notes">
-      <div class="heading"><div><div class="eyebrow">Design notes</div><h2>设计记录</h2></div></div>
+      <div class="heading"><div><div class="eyebrow">Design notes</div><h2>设计与验证记录</h2></div></div>
       <article class="record">
         <span class="number">01</span>
-        <div><div class="meta">AIPM Workbench</div><h3>Agent 做到哪一步了？</h3></div>
+        <div><div class="meta">AIPM Workbench</div><h3>如何区分 Agent 执行完毕与人工验收？</h3></div>
         <div class="links"><a href="https://github.com/BAILU-04/AIPM-Workbench/blob/main/docs/PRODUCT.md" class="text-link">产品案例<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/AIPM-Workbench/blob/main/docs/EVIDENCE.md" class="text-link">能力验证<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a></div>
       </article>
       <article class="record">
@@ -206,12 +300,12 @@
       </article>
       <article class="record">
         <span class="number">03</span>
-        <div><div class="meta">MioBot</div><h3>怎样让助手记住偏好和待办？</h3></div>
+        <div><div class="meta">MioBot</div><h3>怎样在电脑和手机之间接续同一段对话？</h3></div>
         <div class="links"><a href="https://github.com/BAILU-04/MioBot#readme" class="text-link">功能介绍<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/MioBot/blob/main/docs/DEVELOPMENT.md" class="text-link">开发与验证<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a></div>
       </article>
       <article class="record">
         <span class="number">04</span>
-        <div><div class="meta">暮钟食堂</div><h3>两道菜只剩一份食材，先做哪道？</h3></div>
+        <div><div class="meta">暮钟食堂</div><h3>如何让玩家知道顾客评分为什么变化？</h3></div>
         <div class="links"><a href="https://github.com/BAILU-04/duskbell-tavern#readme" class="text-link">实机画面<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a><a href="https://github.com/BAILU-04/duskbell-tavern/blob/main/RELEASE_NOTES.md" class="text-link">版本记录<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a></div>
       </article>
       <article class="record">
@@ -222,18 +316,18 @@
     </section>
     <section class="wrap" id="contact">
       <div>
-        <div><div class="eyebrow">Get in touch</div><h2>来 GitHub 找我</h2></div>
-        <p>如果你试过其中一个项目，欢迎在对应仓库里告诉我，哪一步用起来最顺手，哪一步让你犹豫了。</p>
+        <div><div class="eyebrow">Get in touch</div><h2>项目交流</h2></div>
+        <p>完整代码与设计文档见 GitHub。欢迎通过项目的 Issues 讨论交互方案或反馈使用问题。</p>
       </div>
       <div class="actions">
-        <a href="https://github.com/BAILU-04" class="button purple">@BAILU-04<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a>
+        <a href="https://github.com/BAILU-04" class="button solid">@BAILU-04<svg class="icon upRight" aria-hidden="true"><use href="#i-upRight"/></svg></a>
         <button class="button outline enhanced" id="copy"><svg class="icon copy" aria-hidden="true"><use href="#i-copy"/></svg><span role="status">复制主页链接</span></button>
       </div>
     </section>
   </main>
   <footer class="wrap">
     <span>柴佳丽 <b>BAILU</b></span>
-    <button class="text-link enhanced" id="shortcuts"><svg class="icon term" aria-hidden="true"><use href="#i-term"/></svg>快捷搜索与键盘操作</button>
+    <button class="text-link enhanced" id="shortcuts"><svg class="icon find" aria-hidden="true"><use href="#i-find"/></svg>快捷搜索与键盘操作</button>
     <a href="#about" class="text-link">回到顶部<svg class="icon up" aria-hidden="true"><use href="#i-up"/></svg></a>
   </footer>
   <dialog id="preview" aria-labelledby="project-name">
@@ -247,17 +341,17 @@
     </div>
     <a id="original" aria-label="查看原图" title="查看原图"><img alt="" id="screen"></a>
     <div class="detail" aria-live="polite" aria-atomic="true">
-      <h2 id="project-name"></h2><p id="description"></p>
+      <h2 id="project-name"></h2><div id="description"></div>
       <div id="project-links" class="links"></div>
     </div>
   </dialog>
   <dialog id="palette" aria-labelledby="palette-title">
     <div class="dialog-head">
-      <h2 id="palette-title"><svg class="icon term" aria-hidden="true"><use href="#i-term"/></svg> 快捷搜索</h2>
+      <h2 id="palette-title"><svg class="icon find" aria-hidden="true"><use href="#i-find"/></svg> 快捷搜索</h2>
       <button type="button" class="icon-btn close-dialog" aria-label="关闭搜索" title="关闭搜索" ><svg class="icon close" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <div class="console">
-      <span aria-hidden="true">bailu@studio ~ $</span>
+      <svg class="icon find" aria-hidden="true"><use href="#i-find"/></svg>
       <input type="search" name="query" id="query" placeholder="搜索作品、工具或页面" autocomplete="off" aria-label="搜索作品、工具或页面" autofocus>
     </div>
     <div id="results"></div>
