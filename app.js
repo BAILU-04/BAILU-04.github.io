@@ -105,6 +105,7 @@
     $('.detail', preview).scrollTop = 0;
   }
   function openPreview(card) {
+    if (automatic) draw(0);
     stop();
     if (card.hidden) filterWorks('all');
     const dst = caseHash(card.id);
@@ -149,7 +150,7 @@
       const title = $('#description .context-title');
       if (title) title.textContent = which==='story' ? '操作提示' : '画面解读';
     }
-    $('#switcher [data-shot=screen]').hidden = !!(which==='tour' && panel?.querySelector('.island-movie:not([hidden])'));
+    $('#switcher [data-shot=screen]').hidden = card.id==='mosslume';
     $('#demo-dialog').hidden = !interactive;
     $('#original').hidden = $('#full-size').hidden = interactive;
     if (!interactive) {
@@ -166,7 +167,10 @@
     $('#switcher').hidden = !active || card.id==='cinepilot';
     attachDemo(card.id);
     showMedia(active ? 'story' : 'screen');
-    if (card.id==='cinepilot') updateFilmNote();
+    if (card.id==='cinepilot') {
+      updateFilmNote();
+      startPreview();
+    }
   }
   for (const button of shots) button.addEventListener('click', () => {
     showMedia(button.dataset.shot);
@@ -174,7 +178,11 @@
     $('.detail', preview).scrollTop = 0;
   });
 
-  // The four stills and caption track are local to this page.
+  // The poster and thumbnail rail remain functional when canvas is unavailable.
+  const coast = window.createCoastReel?.($('#cinepilot .stage img'),$('#train .viewer'),$('#cinepilot .stage'),preview);
+  const elapsed = $('#elapsed');
+  const cursor = $('#cursor');
+  let lastSecond = -1;
   const film = all('[data-still]');
   const captions = film.map(shot => shot.dataset.caption);
   // Use a single image sheet for all four scenes and the thumbnail rail.
@@ -230,6 +238,7 @@
   let frame = -1;
   let clock = 0;
   let request = 0;
+  let automatic = false;
   let start;
   const filmGuide = createGuide('cinepilot', $('#train'));
   const keep = $('#keep-line');
@@ -301,32 +310,35 @@
   function draw(time) {
     clock = Math.min(end, Math.max(0, time));
     timeline.value = String(clock);
-    $('#elapsed').textContent = '00:0' + Math.floor(clock / 1000);
-    $('#cursor').style.width = (100 * clock / end) + '%';
+    const second=Math.floor(clock / 1000);
+    if(lastSecond!==second){elapsed.textContent='00:0'+second;lastSecond=second;}
+    cursor.style.width=(100*clock/end)+'%';
+    coast?.draw(clock);
     const i = Math.min(film.length - 1, Math.floor(clock / length));
     if (i !== frame) {
       frame = i;
       const shot = film[i];
-      timeline.setAttribute('aria-valuetext', '第 ' + (frame + 1) + ' 张，共 4 张。' + shot.dataset.alt);
+      timeline.setAttribute('aria-valuetext', '第 ' + (frame + 1) + ' 镜，共 4 镜。' + shot.dataset.alt);
       displayFrame();
     }
   }
   function stop() {
     pauseCooking?.();
     if (!request) return;
+    automatic = false;
     cancelAnimationFrame(request);
     request = 0;
     guideCaption();
   }
   function tick(t) {
-    draw(t - start);
+    draw(Math.max(clock,t-start));
     if (clock < end) request = requestAnimationFrame(tick);
     else {
       if (review==='playing') review='finished';
       stop();
     }
   }
-  play.addEventListener('click', () => {
+  function playFilm() {
     if (request) return stop();
     if (review==='queued' || review==='finished') {
       review='playing';
@@ -335,7 +347,17 @@
     start=performance.now()-clock;
     request=requestAnimationFrame(tick);
     guideCaption();
-  });
+  }
+  function startPreview() {
+    if (!coast || reduced.matches || request || selected || review || !form.hidden ||
+        document.hidden || captions.some((_,i)=>changed(i))) return;
+    if (clock>=end) draw(0);
+    if (!clock) {
+      automatic=true;
+      playFilm();
+    }
+  }
+  play.addEventListener('click',playFilm);
   function seek(time, fromStrip=false) {
     stop();
     draw(time);
@@ -520,12 +542,8 @@
     mosslume: [
       {tab:0,src:'house-site',title:'开工 · 木地板开始铺设',box:[38.5,17,12,10],next:1,action:'看建成的木屋',
        hint:'放大看伙伴脚下刚铺好的木地板，再对照完工的场景。',detail:'0.6.0 本地原型。使用预置建材的测试世界，记录了伙伴领取材料、移动和施工。'},
-      {tab:1,src:'house-home',title:'完工 · 第一个家',box:[38,9,23,35],next:2,action:'看武器实录',
+      {tab:1,src:'house-home',title:'完工 · 第一个家',box:[38,9,23,35],next:0,action:'回到施工现场',
        hint:'点木屋查看细节。门、墙、床和地板全部放好后，伙伴才报告完工。',detail:'实机工单完成 65 次放置。中途暂停再继续，建房完成后只有一条共同经历。'},
-      {tab:2,src:'house-home',movie:true,title:'战斗 · 武器动作实录',next:3,action:'看营地派工',
-       hint:'原型里不同武器的出手动作。可拖动视频进度条或全屏查看。',detail:'0.5.2 武器动作测试录像，画面裁切到角色所在的营地。这里展示武器动作，不代表完整战斗关卡。'},
-      {tab:3,src:'camp-receipt',title:'派工 · 核对送达数量',box:[49.5,23.5,24,16],next:0,action:'回到施工现场',
-       hint:'回执记录的是搬运的 20 份面粉。回到试玩可切换「面包派工」。',detail:'0.6.1 实机记录。仓库原有 100 份面粉，搬走 20 份，余下 80 份用于后续面包制作。'}
     ],
     duskbell: [
       { tab:0, src:'live-praise', title:'第 2 夜 · 客人好评', box:[18,45,16,7], focus:[9,35,35,34], next:1, action:'翻开账本',
@@ -547,11 +565,6 @@
     const tabs = all('[data-topic]', panel);
     const stage = $('.tour-stage', panel);
     const frame = $('.tour-frame', panel);
-    const movie = $('.island-movie', panel);
-    if (movie) new IntersectionObserver(([e])=>{
-      if (!e.isIntersecting) movie.pause();
-      else if (!movie.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) movie.play().catch(()=>{});
-    }).observe(movie);
     const image = $('.tour-image', panel);
     const inset = $('.tour-inset', panel);
     const spot = $('.tour-spot', panel);
@@ -567,18 +580,12 @@
     function openStep(i) {
       position = i;
       const s = steps[i];
-      if (movie) {
-        movie.hidden=!s.movie;
-        frame.hidden=!!s.movie;
-        if (!s.movie) movie.pause();
-        if (preview.open && dialogHost.contains(panel)) $('#switcher [data-shot=screen]').hidden=!!s.movie;
-      }
       const phone = s.inset !== undefined;
       magnify(false);
       for (const tab of tabs) tab.setAttribute('aria-pressed', String(+tab.dataset.topic === s.tab));
       stage.classList.toggle('phone', phone);
       inset.hidden = !phone;
-      zoom.hidden = phone || !!s.movie;
+      zoom.hidden = phone;
       spot.hidden = phone;
       image.src = s.src === 'miobot' ? 'assets/miobot.webp' : 'assets/tours/' + s.src + '.webp';
       image.alt = s.title + ' · 实机截图';
@@ -626,8 +633,8 @@
   // Each exercise lives in one DOM subtree. Opening the case keeps the same
   // draft, edits or cooking progress that the visitor started on the homepage.
   function createGuide(id, box) {
-    const tipLine = $(id==='mosslume'?'.bread-game .practice-tip':'.practice-tip',box);
-    const stepCount = $(id==='mosslume'?'.bread-game .step-count':'.step-count',box);
+    const tipLine = $('.practice-tip',box);
+    const stepCount = $('.step-count',box);
     const locate = $('.locate',box);
     let targets = [], lastSelector;
     function step(n, selector) {
@@ -1378,78 +1385,6 @@
     for(const b of all('[data-cook=retry]',box)) b.addEventListener('click',start);
     return {reset(){last=null;start();},pause};
   }
-  function setupCamp(box, guide, step) {
-    const choices = all('[data-job]', box);
-    const main = $('.camp-next', box);
-    const side = $('.camp-side', box);
-    const scene = $('.camp-view img', box);
-    let order;
-    function draw(c) {
-      const {phase:p,mode} = c;
-      const craft = mode === 'craft';
-      box.dataset.phase = p;
-      for (const button of choices) {
-        button.disabled = p !== 'plan';
-        button.setAttribute('aria-pressed', String(button.dataset.job === mode));
-      }
-      const phases = {
-        plan: [
-          1, '待安排','assign','安排这项工作',craft?'主工做 6 份面包，助手负责送货。':'搬运只会取走现货。试试「制作并交付」。',
-          craft?'主工和助手各一人。每份面包用 2 份面粉，制作 6 份需要 12 份面粉。':'玩家想新做 6 份面包。来源箱里正好有 7 份现货，你也可以先搬一次，再比较两种做法。'
-        ],
-        working: [
-          2,'主工制作中','handoff','交给助手','试着和伙伴交谈，或直接交给助手。',
-          '交谈会暂停工作，结束后继续。主工在工作台做好面包，放回来源箱，助手只领取这次新做的 6 份。'
-        ],
-        talking: [
-          2,'工作已暂停','close','结束交谈','交谈期间暂停。结束后接着做。',
-          '玩家可以随时找伙伴说话。交谈时保留当前任务，谈完继续，无须重新安排。'
-        ],
-        carrying: [
-          3,craft?'助手配送中':'伙伴搬运中','deliver','送到目标箱',craft?'助手已接手 6 份。查看送达结果。':'取走现货 6 份。送达后对比库存。',
-          craft?'主工用掉 12 份面粉，助手已取走这批新面包。目标箱还没收到，任务仍在进行。':'来源箱剩下 1 份面包，面粉没有减少。搬运只改变物品的位置。'
-        ],
-        done: [
-          0,craft?'已交付 6 份':'已搬运 6 份',craft?'reload':'compare',craft?'读档核对':'改试制作',craft?'新做 6 份已到箱。读档再核对。':'送到 6 份，却没有新做。再试制作。',
-          craft?'送达数和制作数都达到 6。网页将还原这张已完成的工单，核对库存和送达记录。':'只看目标箱也有 6 份。对照制作记录就会发现，原来的面包只剩 1 份。点「改试制作」恢复初始库存。'
-        ],
-        checked: [
-          0,'读档已核对','restart','再试一次','新做 6 份，送达 6 份，原有 7 份还在。',
-          '已完成的工单读档后仍然完成。制作只消耗了 12 份面粉，目标箱也没有重复入库。'
-        ]
-      };
-      const [number,status,action,cta,tip,detail] = phases[p];
-      const talking = p === 'talking';
-      const source = talking ? 'assets/mosslume.webp' : 'assets/tours/camp-world.webp';
-      if (scene.getAttribute('src') !== source) scene.src = source;
-      scene.alt = talking ? '营地夜晚，玩家与林叔的实机对话示例' : '营地实机，海岛木屋前的工作台与储物箱';
-      $('.camp-view span',box).textContent = talking ? '伙伴交谈 · 实机示例' : '营地事务 · 实机场景';
-      $('.camp-recipe', box).textContent = !craft ? '搬运现有面包 6 份，面粉不变。' :
-        '主工用 12 份面粉做面包，助手送货。';
-      const counts=[c.flour,c.stock,c.crafted,c.delivered];
-      all('.camp-stock dd',box).forEach((el,i)=>{el.textContent = String(counts[i]);});
-      $('.camp-phase',box).textContent = status;
-      main.dataset.action=action;
-      main.textContent=cta;
-      side.hidden=p!=='working';
-      step(number,p==='plan'&&!craft?'[data-job=craft]':'.camp-next');
-      guide(tip,detail);
-    }
-    function reset() {order=caseTools.campOrder();draw(order.read());}
-    for (const button of choices) button.addEventListener('click',()=>draw(order.send('choose',button.dataset.job)));
-    side.addEventListener('click',()=>{draw(order.send('talk'));main.focus({preventScroll:true});});
-    main.addEventListener('click',()=>{
-      const action=main.dataset.action;
-      if (action==='restart') return reset();
-      if (action==='compare') {
-        order=caseTools.campOrder();
-        return draw(order.send('choose','craft'));
-      }
-      draw(order.send(action));
-    });
-    return {reset};
-  }
-  setupPractice('mosslume',setupCamp);
   const clip=$('#mosslume .island-loop');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const playClip=()=>{
@@ -1465,19 +1400,7 @@
   new MutationObserver(playClip).observe(preview,{attributes:true,attributeFilter:['open']});
   const islePanel=labs.get('mosslume');
   const island=$('.island-game',islePanel);
-  const bread=$('.bread-game',islePanel);
-  const game=createIslandGame(island,help=>{
-    if(!island.hidden) explain(islePanel,help,'story');
-  });
-  $('.open-bread',islePanel).addEventListener('click',()=>{
-    island.hidden=true;bread.hidden=false;
-    $('.practice-reset',bread).click();
-    $('.back-to-island',bread).focus({preventScroll:true});
-  });
-  $('.back-to-island',bread).addEventListener('click',()=>{
-    island.hidden=false;bread.hidden=true;game.refresh();
-    $('canvas',island).focus({preventScroll:true});
-  });
+  createIslandGame(island,help=>explain(islePanel,help,'story'));
 
   setupPractice('miobot',setupReminder);
   setupPractice('aipm',setupWorkbench);
@@ -1495,6 +1418,25 @@
   }));
   draw(0);
   guideCaption();
+
+  // Play the landing preview once while it is actually in view. A deliberate
+  // pause, a seek or an edit always wins over autoplay.
+  const opening = $('#train .viewer');
+  let viewed = false;
+  const visibleFilm = new IntersectionObserver(([entry]) => {
+    if (preview.open || !home.contains(opening)) return;
+    if (entry.intersectionRatio < .45) {
+      if (automatic) { stop(); draw(0); }
+      return;
+    }
+    if (viewed || (location.hash && location.hash !== '#about') || current!=='cinepilot') return;
+    viewed=true;
+    startPreview();
+  }, {threshold:[0,.45]});
+  const poster = $('#cinepilot .stage img');
+  if (poster.complete) visibleFilm.observe(opening);
+  else poster.addEventListener('load', () => visibleFilm.observe(opening), {once:true});
+  reduced.addEventListener('change', () => {if (reduced.matches && automatic) stop();});
 
   // Build the search index from the same cards and navigation labels.
   const entries = anchors.map((link, i) => ({
