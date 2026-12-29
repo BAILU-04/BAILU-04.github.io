@@ -1111,3 +1111,38 @@ dialog[open] { animation: open .16s ease-out }
 .pm-document .changes { font-size:13px; line-height:1.55; color:#ced1dc }
 .changes ins { color:#a5efc0; text-decoration:underline }
 .changes del { color:#febbb2 }
+
+/* The fourth case uses the same viewer as the other three. */
+.island-screen { position:relative; overflow:hidden; background:#759748; isolation:isolate }
+.island-screen canvas { display:block; width:100%; height:auto; aspect-ratio:4/3; image-rendering:pixelated; cursor:crosshair; touch-action:manipulation }
+.island-screen canvas:focus-visible { outline:3px solid #ffeeb4; outline-offset:-4px }
+.hands .island-head { background:#fff8e9; min-height:50px; gap:2cqi; padding-block:7px }
+.hands .island-head button { font-size:13px; line-height:1.1; min-height:32px; padding:5px 3px; color:var(--tone); white-space:nowrap }
+.hands .island-head .island-mode,.hands .island-head .back-to-island { color:#fff9eb; background:#28583e; border-radius:8px; padding-inline:11px }
+.island-hud,.hands button.island-pause { background:#152e24ed; color:#fffbea; border:1px solid #fff9d76e; box-shadow:0 2px 4px #14210c28; font-size:clamp(12px,2.5cqi,14px); line-height:1.2; border-radius:8px; min-height:31px; padding:6px 10px; position:absolute; top:2.8%; }
+.island-hud { display:flex; gap:9px; align-items:center; pointer-events:none; left:2.1%; font-weight:560; overflow:hidden }
+.island-num { color:#ffdf85; font:700 .96em/1.2 var(--mono) }
+.island-meter { background:#ffcf5f; position:absolute; left:0; bottom:0; height:3px; width:var(--done) }
+.hands button.island-pause { right:2.1%; font-size:12px; font-weight:500 }
+.island-bubble { background:#fffbeb; color:#322314; border:2px solid #573c24; border-radius:9px; padding:.35em .68em; text-align:center; position:absolute; transform:translate(-50%,-100%); font-size:clamp(12px,2.65cqi,16px); font-weight:600; white-space:nowrap; pointer-events:none; box-shadow:0 3px 0 #4a301b33 }
+.island-bubble::after { content:""; position:absolute; width:7px; height:7px; bottom:-6px; left:48%; transform:rotate(45deg); background:#fffbeb; border-right:2px solid #573c24; border-bottom:2px solid #573c24 }
+.island-guide { padding:12px var(--pad) 7px }
+.island-guide .practice-guide,.island-help { justify-content:space-between }
+.island-guide .practice-guide { min-height:52px }
+.island-help { display:flex; align-items:center; gap:7px; color:#615744; font-size:clamp(11px,2.45cqi,13px); margin-top:5px }
+.hands button.open-bread { color:var(--tone); font-size:inherit; min-height:28px; padding:1px 0; white-space:nowrap }
+@container(max-width:445px) {
+  .island-head .camp-brand small,.island-head .camp-brand .icon,.island-head .island-reset svg { display:none }
+  .hands .island-head .case-teaser { padding-inline:5px }
+  .hands .island-head .island-mode { padding-inline:8px }
+  .hands .island-head { gap:6px }
+  .island-guide { padding:8px }
+  .island-guide .practice-guide,.island-guide .step-info { gap:6px }
+  .island-guide .step-count { padding:5px }
+  .island-guide .practice-guide { padding:6px }
+  .hands .island-act { padding-inline:9px; font-size:13px }
+  .island-guide .practice-tip { font-size:12px }
+  .island-hud,.hands button.island-pause { min-height:27px; padding:5px 8px }
+}
+.island-movie { display:block; width:100%; height:100%; object-fit:contain; background:#122919 }
+#mosslume .island-loop { image-rendering:pixelated; position:absolute; inset:0; width:100%; height:100%; z-index:-2; object-fit:cover; object-position:50% 52%; pointer-events:none }

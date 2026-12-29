@@ -149,6 +149,7 @@
       const title = $('#description .context-title');
       if (title) title.textContent = which==='story' ? '操作提示' : '画面解读';
     }
+    $('#switcher [data-shot=screen]').hidden = !!(which==='tour' && panel?.querySelector('.island-movie:not([hidden])'));
     $('#demo-dialog').hidden = !interactive;
     $('#original').hidden = $('#full-size').hidden = interactive;
     if (!interactive) {
@@ -494,15 +495,14 @@
         detail:'在「17 个组件与资料」里，用户能边查找文件边读文档。切换文件时，左侧的目录保留在原位。' }
     ],
     mosslume: [
-      {tab:0,src:'camp-panel',title:'营地事务 · 安排工作',box:[23.5,18,25,17],next:1,action:'查看交付记录',
-       hint:'点「放大细节」查看搬运和制作两种指令。',
-       detail:'0.6.2 营地事务面板。玩家指定负责的伙伴、来源箱和目标箱，制作时还要选择工作台。'},
-      {tab:1,src:'camp-receipt',title:'工单 · 核对送达数量',box:[49.5,23.5,24,16],next:2,action:'回到营地',
-       hint:'查看右侧已交付数量。这里记录的是前一单搬运的 20 份面粉。',
-       detail:'0.6.1 实机记录。来源箱原有 100 份面粉，搬走 20 份后还剩 80 份。网页练习从这里开始。'},
-      {tab:2,src:'camp-world',title:'营地 · 伙伴的反馈',box:[77.4,24,19,12],next:0,action:'查看营地事务',
-       hint:'放大伙伴头顶的气泡，对照刚才的入库记录。',
-       detail:'伙伴在面粉送达后告诉玩家结果。切回「动手试试」，用余下的面粉安排两位伙伴新做 6 份面包。'}
+      {tab:0,src:'house-site',title:'开工 · 木地板开始铺设',box:[38.5,17,12,10],next:1,action:'看建成的木屋',
+       hint:'放大看伙伴脚下刚铺好的木地板，再对照完工的场景。',detail:'0.6.0 本地原型。使用预置建材的测试世界，记录了伙伴领取材料、移动和施工。'},
+      {tab:1,src:'house-home',title:'完工 · 第一个家',box:[38,9,23,35],next:2,action:'看武器实录',
+       hint:'点木屋查看细节。门、墙、床和地板全部放好后，伙伴才报告完工。',detail:'实机工单完成 65 次放置。中途暂停再继续，建房完成后只有一条共同经历。'},
+      {tab:2,src:'house-home',movie:true,title:'战斗 · 武器动作实录',next:3,action:'看营地派工',
+       hint:'原型里不同武器的出手动作。可拖动视频进度条或全屏查看。',detail:'0.5.2 武器动作测试录像，画面裁切到角色所在的营地。这里展示武器动作，不代表完整战斗关卡。'},
+      {tab:3,src:'camp-receipt',title:'派工 · 核对送达数量',box:[49.5,23.5,24,16],next:0,action:'回到施工现场',
+       hint:'回执记录的是搬运的 20 份面粉。回到试玩可切换「面包派工」。',detail:'0.6.1 实机记录。仓库原有 100 份面粉，搬走 20 份，余下 80 份用于后续面包制作。'}
     ],
     duskbell: [
       { tab:0, src:'live-praise', title:'第 2 夜 · 客人好评', box:[18,45,16,7], focus:[9,35,35,34], next:1, action:'翻开账本',
@@ -524,6 +524,11 @@
     const tabs = all('[data-topic]', panel);
     const stage = $('.tour-stage', panel);
     const frame = $('.tour-frame', panel);
+    const movie = $('.island-movie', panel);
+    if (movie) new IntersectionObserver(([e])=>{
+      if (!e.isIntersecting) movie.pause();
+      else if (!movie.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) movie.play().catch(()=>{});
+    }).observe(movie);
     const image = $('.tour-image', panel);
     const inset = $('.tour-inset', panel);
     const spot = $('.tour-spot', panel);
@@ -539,12 +544,18 @@
     function openStep(i) {
       position = i;
       const s = steps[i];
+      if (movie) {
+        movie.hidden=!s.movie;
+        frame.hidden=!!s.movie;
+        if (!s.movie) movie.pause();
+        if (preview.open && dialogHost.contains(panel)) $('#switcher [data-shot=screen]').hidden=!!s.movie;
+      }
       const phone = s.inset !== undefined;
       magnify(false);
       for (const tab of tabs) tab.setAttribute('aria-pressed', String(+tab.dataset.topic === s.tab));
       stage.classList.toggle('phone', phone);
       inset.hidden = !phone;
-      zoom.hidden = phone;
+      zoom.hidden = phone || !!s.movie;
       spot.hidden = phone;
       image.src = s.src === 'miobot' ? 'assets/miobot.webp' : 'assets/tours/' + s.src + '.webp';
       image.alt = s.title + ' · 实机截图';
@@ -592,8 +603,8 @@
   // Each exercise lives in one DOM subtree. Opening the case keeps the same
   // draft, edits or cooking progress that the visitor started on the homepage.
   function createGuide(id, box) {
-    const tipLine = $('.practice-tip',box);
-    const stepCount = $('.step-count',box);
+    const tipLine = $(id==='mosslume'?'.bread-game .practice-tip':'.practice-tip',box);
+    const stepCount = $(id==='mosslume'?'.bread-game .step-count':'.step-count',box);
     const locate = $('.locate',box);
     let targets = [], lastSelector;
     function step(n, selector) {
@@ -1393,6 +1404,34 @@
     return {reset};
   }
   setupPractice('mosslume',setupCamp);
+  const clip=$('#mosslume .island-loop');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const playClip=()=>{
+    if(clip.dataset.inview==='true'&&!reduced.matches&&!document.hidden&&!preview.open){
+      clip.play().then(()=>{clip.hidden=false}).catch(()=>{clip.hidden=true});
+    }else {clip.pause();clip.hidden=reduced.matches}
+  };
+  new IntersectionObserver(([e])=>{
+    clip.dataset.inview=String(e.isIntersecting);playClip();
+  }).observe(clip);
+  reduced.addEventListener('change',playClip);
+  document.addEventListener('visibilitychange',playClip);
+  new MutationObserver(playClip).observe(preview,{attributes:true,attributeFilter:['open']});
+  const islePanel=labs.get('mosslume');
+  const island=$('.island-game',islePanel);
+  const bread=$('.bread-game',islePanel);
+  const game=createIslandGame(island,help=>{
+    if(!island.hidden) explain(islePanel,help,'story');
+  });
+  $('.open-bread',islePanel).addEventListener('click',()=>{
+    island.hidden=true;bread.hidden=false;
+    $('.practice-reset',bread).click();
+    $('.back-to-island',bread).focus({preventScroll:true});
+  });
+  $('.back-to-island',bread).addEventListener('click',()=>{
+    island.hidden=false;bread.hidden=true;game.refresh();
+    $('canvas',island).focus({preventScroll:true});
+  });
 
   setupPractice('miobot',setupReminder);
   setupPractice('aipm',setupWorkbench);
