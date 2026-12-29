@@ -1149,3 +1149,22 @@ dialog[open] { animation: open .16s ease-out }
 
 .island-screen[aria-busy=true] canvas { opacity:0 }
 .island-screen[aria-busy=true]::after { content:'正在登岛…'; display:grid; place-items:center; color:#fff9eb; background:#28583e; position:absolute; inset:0; pointer-events:none }
+
+/* Inline tools stay within their existing case controls. */
+.edit-bar:has(#caption-files:not([hidden])) > :not(#caption-files) { display:none }
+#caption-files { width:100%; display:flex; align-items:center; gap:9px; font-size:13px }
+#caption-files strong { margin-right:auto; color:var(--secondary); font-weight:550 }
+#caption-files button[data-file] { background:var(--raised); color:var(--accent); padding:3px 10px; border:1px solid currentColor; border-radius:8px; font-weight:640 }
+.mio-ticket>div { flex:1; min-width:0; overflow-wrap:anywhere }
+.hands .mio-ticket button[data-op=calendar] { color:#6c2447; border-radius:10px; font-weight:600; padding:7px 10px; font-size:13px; background:#fff9; white-space:nowrap }
+.pm-signal { margin:8px 0 4px; color:#ffdb95; border-inline-start:2px solid #ffc865; padding:3px 8px; background:#f6bb4810; font-size:var(--small); overflow-wrap:anywhere }
+.hands .island-help button.resume-game { margin-left:auto; color:#245738; padding:3px 8px; background:#e2eddf; font-size:inherit; white-space:nowrap; border-radius:6px; min-height:29px }
+@container(max-width:420px) {
+  #caption-files { font-size:11px; gap:4px }
+  #caption-files button[data-file] { font-size:12px; padding-inline:6px }
+  .hands .mio-ticket { gap:8px; padding:11px }
+  .hands .mio-ticket .icon { display:none }
+  .hands .mio-ticket strong { font-size:17px }
+  .island-help { gap:5px; flex-wrap:wrap }
+  .island-help .island-key { flex:1; min-width:80px }
+}

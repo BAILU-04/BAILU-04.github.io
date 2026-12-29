@@ -316,7 +316,51 @@ function createIslandGame(box, onChange) {
   const find=s=>box.querySelector(s);
   const primary=find('.island-act'),playMode=find('.island-mode'),pause=find('.island-pause');
   let signature='';
+  const resume=find('.resume-game');
+  let saved=null,storeFailed=false,sequence=0,lastKey='';
+  function storageLabel(){
+    resume.hidden=!saved||(!auto&&(cut||broken||opened));
+    find('.island-key').textContent=auto?(freeze?'演示已暂停 · 点场景接手':'自动演示中 · 点场景接手'):
+      storeFailed?'本机无法存档 · 可继续试玩':lastKey&&resume.hidden?'本机自动存档 · 空格互动':'点地面移动 · 方向键移动 · 空格互动';
+  }
+  function remember(){
+    // The automatic loop never writes to the visitor's manual game.
+    if(auto||!ready||storeFailed||(cut!==2&&broken!==2))return;
+    if(build%5!==0&&!held&&build!==65)return;
+    const state={version:1,cut:cut===2,mined:broken===2,opened,build,inside};
+    const key=JSON.stringify(state);
+    if(lastKey===key)return;
+    lastKey=key;
+    const token=++sequence;
+    caseTools.saveCottage(state).then(value=>{
+      if(token!==sequence)return;
+      saved=value;storageLabel();
+    }).catch(()=>{if(token===sequence){storeFailed=true;storageLabel()}});
+  }
+  caseTools.loadCottage().then(value=>{
+    if(sequence===0){saved=value;storageLabel()}
+  }).catch(()=>{if(!sequence){storeFailed=true;storageLabel()}});
+  resume.addEventListener('click',()=>{
+    if(!ready||!saved)return;
+    const checkpoint=saved;
+    init(false);
+    cut=checkpoint.cut?2:0;broken=checkpoint.mined?2:0;
+    after=started=-2;opened=checkpoint.opened;build=checkpoint.build;inside=checkpoint.inside;
+    if(opened){
+      const done=build===65;
+      held=!done;
+      night=done?1:Math.max(0,(build-36)*.28/11.5);
+      player=inside?actor(166,115,'down'):actor(118,156,'right');
+      const row=Math.floor(build/7),col=row%2?6-build%7:build%7;
+      carpenter=build>=42?actor(191,149,'left'):actor(118+12*col,87+row*12,'down');
+      worker={phase:done?'home':build?'build':'carry',elapsed:build/11.5};
+      if(!build)carpenter=actor(229,130,'left');
+    }
+    say(player,'接着上次的进度玩！',1.3);
+    signature='';paint();updateUI();canvas.focus({preventScroll:true});wake();
+  });
   function updateUI(){
+    remember();
     const next=nextJob();
     const step=next==='tree'||next==='rock'?1:next==='chest'||next==='pause'?2:3;
     const phase=worker?.phase==='build'&&!build?'铺设地板':build===65?'木屋落成':build>=64?'安装房门':build>=43?'搭建墙体':build===42?'放置床铺':build?'铺设地板':'搬运建材';
@@ -332,7 +376,7 @@ function createIslandGame(box, onChange) {
       tree:['去砍树',broken===2?'点亮起的树，挥斧清理地基。':'点树或岩石，清出一块空地。','点亮起的树或岩石。角色会走到旁边，自动换上斧头或矿镐。点地面也能自由走动。'],
       rock:['去采石','点岩石，换上矿镐开采。','点岩石清出最后一块地。建房材料提前备在右侧箱子里，接下来交给木匠。'],
       chest:['请木匠开工','点右侧木箱，取出建材。','地基已经清好。点木箱让木匠来取建材，再看他走到地基旁开工。'],
-      pause:[held?'继续施工':'暂停施工',held?'木匠停下了，进度已保留。':'木匠在施工。试试暂停再继续。','木匠按蓝图施工。点击暂停，会停在当前步骤，继续后从下一步接着做。'],
+      pause:[held?'继续施工':'暂停施工',held?'进度已保留，点继续接着盖。':'木匠在施工。试试暂停再继续。','手动试玩在本机保存进度。刷新后点「继续上次」，施工会保持暂停，点「继续施工」后再动工。自动演示不会覆盖存档。'],
       in:['走进木屋','天黑了，点门进屋看看。','点门让角色走进房子，查看铺好的地板和床。屋内可以移动，也能出门回到营地。'],
       out:['回到屋外','第一间木屋落成，今晚有家了。','点击屋内地板走动，或回到屋外。想自己从头玩一次，可以点「重玩」。']
     };
@@ -341,7 +385,7 @@ function createIslandGame(box, onChange) {
     find('.island-meter').hidden=!opened;
     find('.island-tip').textContent=tip;
     find('.island-step').textContent=inside?'完成':step+' / 3';
-    find('.island-key').textContent=auto?(freeze?'演示已暂停 · 点场景接手':'自动演示中 · 点场景接手'):'点地面移动 · 方向键移动 · 空格互动';
+    storageLabel();
     primary.textContent=action;
     playMode.textContent=auto?'自己玩':'自动演示';
     pause.textContent=freeze?'继续演示':'暂停演示';
@@ -403,7 +447,11 @@ function createIslandGame(box, onChange) {
     wake();
   });
   obs.observe(canvas);
-  document.addEventListener('visibilitychange',()=>{keys.clear();wake()});
+  document.addEventListener('visibilitychange',()=>{
+    keys.clear();
+    if(document.hidden&&!auto&&worker&&build<65){held=true;remember();signature=''}
+    wake();
+  });
   init(!matchMedia('(prefers-reduced-motion: reduce)').matches);
   // Send the compact indexed sprite sheet with this script. The original sheet
   // remains available if a browser disallows embedded image data.

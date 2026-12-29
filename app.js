@@ -195,12 +195,34 @@
   const field = $('#caption-input');
   const edit = $('#edit');
   const exportButton = $('#vtt');
+  const captionFiles=$('#caption-files');
+  function hideFiles(){
+    captionFiles.hidden=true;
+    exportButton.setAttribute('aria-expanded','false');
+  }
+  const reviewTrack=()=>caseTools.subtitleReview(captions.map((subtitle,i)=>({
+    start:i*length/1000, version:{duration:length/1000,subtitle}
+  })));
   exportButton.addEventListener('click',()=>{
-    const track = caseTools.subtitleTrack(captions.map((subtitle, i)=>({
-      start:i*length/1000, version:{duration:length/1000,subtitle}
-    })));
-    caseTools.downloadSubtitles(track,'海岸列车');
-    promptFilm(0,'已生成四镜字幕文件，画面与时长保持不变。','#vtt');
+    const result=reviewTrack();
+    if(!result.count||result.issues.length){
+      promptFilm(2,result.issues[0]||'请先填写至少一条字幕。','#edit');
+      return;
+    }
+    captionFiles.hidden=false;
+    exportButton.setAttribute('aria-expanded','true');
+    $('#reading-speed').textContent='第 '+result.peakShot+' 镜最快 · '+result.peak+' 字/秒';
+    promptFilm(0,'剪辑选 SRT，网页选 VTT。两份都沿用原时码。','[data-file=srt]');
+    $('[data-file=srt]').focus({preventScroll:true});
+  });
+  $('#close-files').addEventListener('click',()=>{
+    hideFiles();guideCaption();exportButton.focus({preventScroll:true});
+  });
+  for(const choice of all('#caption-files [data-file]')) choice.addEventListener('click',()=>{
+    const format=choice.dataset.file,result=reviewTrack();
+    if(!result[format])return;
+    caseTools.downloadSubtitles(result[format],'海岸列车',format);
+    promptFilm(0,'已生成 '+format.toUpperCase()+' · '+result.count+' 条字幕，保留原时码。','#close-files');
   });
   const undo = $('#undo');
   const end = Number(timeline.max);
@@ -228,6 +250,7 @@
     filmGuide.say(tip);
   }
   function guideCaption() {
+    hideFiles();
     const shot = '第' + '一二三四'[frame] + '镜';
     const playing = Boolean(request);
     if (!form.hidden) {
@@ -241,7 +264,7 @@
       else promptFilm(2,'点'+action+'，或自己写一句。','#suggest');
       return;
     }
-    exportButton.hidden = playing || !captions.some((_,i)=>changed(i));
+    exportButton.hidden = playing;
     undo.hidden = playing || !changed(frame);
     const wide = Boolean(review);
     playText.hidden = !wide;
@@ -818,6 +841,7 @@
       const ended = ['已取消','已送达'].includes(status);
       const paused = status === '已暂停';
       ticket.dataset.state = status;
+      $('[data-op=calendar]',box).hidden = status!=='待提醒';
       $('strong',ticket).textContent = dayName(task.at)+' '+clock(task.at);
       $('small',ticket).textContent = status;
       $('p',ticket).textContent = task.body;
@@ -831,7 +855,7 @@
       step(ended?0:3,paused?'[data-op=pause]':ended?(status==='已取消'?'[data-op=undo]':'[data-op=another]'):'[data-op=preview]');
       if (paused) guide('已暂停。点「恢复」后就能模拟到点。','暂停会保留提醒内容和时间，但阻止发送。只有主动恢复或重新确认之后，提醒才会生效。');
       else if (ended) guide(status==='已送达' ? '已模拟送达。点「再试一条」试试不同说法。' : '已取消这条提醒。可撤销这次操作。','这里只在当前页面显示操作结果，不向系统、日历或其他设备发送通知。');
-      else guide('点「模拟到点」看通知，也可以先改时间。','时间和内容都明确后，提醒才进入安排。修改时间需要再次确认，关闭编辑会保留原时间。');
+      else guide('可以导出日历，或点「模拟到点」看通知。','只有待提醒的任务能导出 .ics 文件。导入日历后，改期和取消需要在日历里另行处理。');
     }
     function ask(text,why) {
       message(text);
@@ -883,7 +907,7 @@
         ask(at ? '这个时间已经过了。换个时间吧。' : (pending.offset ? prefix+'几点提醒你？' : '想让我哪天、几点提醒你？'),'点选下方时间，或输入具体时刻后发送。');
         return;
       }
-      task = {body:pending.body,at};
+      task = {id:crypto.randomUUID(),body:pending.body,at};
       pending = null;
       task.status='待提醒';
       message('好的，这条已放进「我的安排」。');
@@ -892,7 +916,17 @@
     composer.addEventListener('submit',event=>{event.preventDefault();send(field.value);});
     plan.addEventListener('click',event=>{
       switch (event.target.closest('[data-op]')?.dataset.op) {
+        case 'calendar': {
+          if(!task||task.status!=='待提醒'||!edit.hidden)return;
+          // The practice clock represents Beijing wall time as UTC. Restore the instant exactly once.
+          const ok=caseTools.downloadCalendar({id:task.id,title:task.body,status:'pending',
+            dueAt:new Date(task.at-8*3600000).toISOString()});
+          if(ok) guide('已生成 .ics。打开文件才能导入日历。','文件只包含本次提醒。导入后，网页里的改期、暂停和取消不会同步到日历。');
+          else guide('时间已过，请先改期。','只导出未来且处于待提醒状态的任务。');
+          break;
+        }
         case 'edit':
+          $('[data-op=calendar]',box).hidden=true;
           date.min=day(now()); date.value=day(task.at); time.value=clock(task.at);
           $('[data-controls]',box).hidden = true;
           edit.hidden=false;
@@ -935,6 +969,15 @@
     const field = $('textarea',box);
     const action = name => $('[data-pm='+name+']',box);
     let policy, drafts, approved, previous, comparison;
+    const signals=$('.pm-signal',box);
+    function showSignals(){
+      const baseline=previous?.criteria??options[policy].criteria;
+      const list=caseTools.reviewSignals(baseline,field.value);
+      if(previous&&previous.policy!==policy)list.unshift('处理规则已切换');
+      signals.hidden=!list.length;
+      signals.textContent=list.join(' · ');
+      $('.pm-checks span',box).textContent=list.length?'已复核以上变化和验收标准':'验收标准符合我的要求';
+    }
     function show(step) {
       decision.hidden=step!==0;
       review.hidden=step!==1;
@@ -966,6 +1009,7 @@
       show(1);
       $('.pm-rule',box).textContent=options[policy].rule;
       field.value = drafts[policy] ?? options[policy].criteria;
+      showSignals();
       step(3,'.pm-checks input');
       guide('核对并勾选两项。验收标准可以改写。','选定的产品规则已写入需求草稿。改写后要重新确认标准，防止沿用旧版本的验收结果。');
     });
@@ -979,6 +1023,7 @@
     for (const check of checks) check.addEventListener('change',showReviewProgress);
     field.addEventListener('input',()=>{
       drafts[policy]=field.value;
+      showSignals();
       checks[1].checked=false;
       showReviewProgress();
     });
@@ -1031,7 +1076,8 @@
         approved.ruleChanged?'上一版处理规则\n\n'+comparison.rule:'处理规则未变。',
         approved.criteria===comparison.criteria?'验收标准未变。':'上一版验收标准\n\n'+comparison.criteria.split(/\r?\n/).map(line=>'    '+line).join('\n')
       ].join('\n\n'):'';
-      const exportDoc=revisionNote?doc+'\n\n'+revisionNote:doc;
+      const summary=signals.hidden?'':'\n\n## 已复核的关键变化\n\n'+signals.textContent;
+      const exportDoc=(revisionNote?doc+'\n\n'+revisionNote:doc)+summary;
       const file = URL.createObjectURL(new Blob([exportDoc+'\n'],{type:'text/markdown;charset=utf-8'}));
       const anchor = document.createElement('a');
       anchor.href = file;

@@ -1,4 +1,4 @@
-/*! Local case tools. robot3 1.4.0 and jsdiff 9.0.0. See LICENSE.robot3 and LICENSE.jsdiff in this directory. */
+/*! Local case tools. robot3 1.4.0, jsdiff 9.0.0 and idb-keyval 6.3.0. See LICENSE.* in this directory. */
 var caseTools = (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -18,18 +18,22 @@ var caseTools = (() => {
   };
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-  // caseTools.mjs
-  var caseTools_exports = {};
-  __export(caseTools_exports, {
+  // ../round/entry.mjs
+  var entry_exports = {};
+  __export(entry_exports, {
     acceptCriteria: () => acceptCriteria,
     activePreferences: () => activePreferences,
     campOrder: () => campOrder,
+    downloadCalendar: () => downloadCalendar,
     downloadSubtitles: () => downloadSubtitles,
+    loadCottage: () => loadCottage,
     preferredName: () => preferredName,
-    subtitleTrack: () => subtitleTrack
+    reviewSignals: () => reviewSignals,
+    saveCottage: () => saveCottage,
+    subtitleReview: () => subtitleReview
   });
 
-  // robot3.mjs
+  // Mosslume/docs/camp/robot3.mjs
   function valueEnumerable(value) {
     return { enumerable: true, value };
   }
@@ -176,7 +180,7 @@ var caseTools = (() => {
     return s;
   }
 
-  // campWork.mjs
+  // Mosslume/docs/camp/campWork.mjs
   var recipe = { flour: 2, quantity: 6 };
   var initial = () => ({
     mode: "move",
@@ -241,7 +245,71 @@ var caseTools = (() => {
     } };
   }
 
-  // preferred-name.mjs
+  // Mosslume/docs/cottage/node_modules/idb-keyval/dist/index.js
+  function promisifyRequest(request) {
+    return new Promise((resolve, reject) => {
+      request.oncomplete = request.onsuccess = () => resolve(request.result);
+      request.onabort = request.onerror = () => reject(request.error);
+    });
+  }
+  function createStore(dbName, storeName) {
+    let dbp;
+    const getDB = () => {
+      if (dbp)
+        return dbp;
+      const request = indexedDB.open(dbName);
+      request.onupgradeneeded = () => request.result.createObjectStore(storeName);
+      dbp = promisifyRequest(request);
+      dbp.then((db) => {
+        db.onclose = () => dbp = void 0;
+      }, () => {
+        dbp = void 0;
+      });
+      return dbp;
+    };
+    return (txMode, callback) => getDB().then((db) => callback(db.transaction(storeName, txMode).objectStore(storeName)));
+  }
+  var defaultGetStoreFunc;
+  function defaultGetStore() {
+    if (!defaultGetStoreFunc) {
+      defaultGetStoreFunc = createStore("keyval-store", "keyval");
+    }
+    return defaultGetStoreFunc;
+  }
+  function get(key, customStore = defaultGetStore()) {
+    return customStore("readonly", (store2) => promisifyRequest(store2.get(key)));
+  }
+  function set(key, value, customStore = defaultGetStore()) {
+    return customStore("readwrite", (store2) => {
+      store2.put(value, key);
+      return promisifyRequest(store2.transaction);
+    });
+  }
+
+  // Mosslume/docs/cottage/checkpoint.mjs
+  var slot = "first-cottage";
+  var store;
+  function localStore() {
+    return store ??= createStore("mosslume-portfolio", "checkpoints");
+  }
+  function checkpoint(data) {
+    if (!data || data.version !== 1 || !Number.isInteger(data.build) || data.build < 0 || data.build > 65) return null;
+    const { cut, mined, opened, build, inside } = data;
+    if (![cut, mined, opened, inside].every((v) => typeof v === "boolean")) return null;
+    if (!cut && !mined || opened && !(cut && mined) || build && !opened || inside && build !== 65) return null;
+    return Object.freeze({ version: 1, cut, mined, opened, build, inside });
+  }
+  async function saveCottage(data) {
+    const value = checkpoint(data);
+    if (!value) throw new RangeError("Invalid island checkpoint");
+    await set(slot, value, localStore());
+    return value;
+  }
+  async function loadCottage() {
+    return checkpoint(await get(slot, localStore()));
+  }
+
+  // MioBot/shared/preferred-name.mjs
   var form = /^(?:(?:以后|今后)(?:请)?(?:你)?叫我|(?:我的)?(?:昵称|称呼)(?:是|改为|改成|为|[:：]))\s*([\p{L}\p{N}][\p{L}\p{M}\p{N}_·-]{0,23}(?: [A-Za-z][A-Za-z'-]{0,22}){0,2})[。！!]?$/u;
   function preferredName(text) {
     const name = typeof text === "string" && form.exec(text.trim())?.[1];
@@ -262,7 +330,64 @@ var caseTools = (() => {
     return rows.filter((row) => row === winner.row || !names.has(row));
   }
 
-  // criteria-review.mjs
+  // MioBot/shared/calendar-file.mjs
+  var encoder = new TextEncoder();
+  function fold(line) {
+    let bytes = 0, result = "";
+    for (const character of line) {
+      const size = encoder.encode(character).length;
+      if (bytes + size > 75) {
+        result += "\r\n ";
+        bytes = 1;
+      }
+      result += character;
+      bytes += size;
+    }
+    return result;
+  }
+  var stamp = (ms) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  function calendarFile(task, now = Date.now()) {
+    const due = Date.parse(task?.dueAt);
+    const title = String(task?.title || "").trim().replace(/[\x00-\x1f\x7f]+/g, " ");
+    if (task?.status !== "pending" || !title || !task.id || !Number.isFinite(due) || !/(?:Z|[+-]\d\d:\d\d)$/i.test(task.dueAt) || Math.floor(due / 1e3) <= Math.floor(now / 1e3) || new Date(due).getUTCFullYear() > 9999) return "";
+    const text = title.replace(/[\\;,]/g, "\\$&");
+    return [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//MioBot//Reminder//ZH",
+      "CALSCALE:GREGORIAN",
+      "BEGIN:VEVENT",
+      "UID:" + encodeURIComponent(task.id) + "@miobot.local",
+      "DTSTAMP:" + stamp(now),
+      "DTSTART:" + stamp(due),
+      "DURATION:PT5M",
+      "SUMMARY:" + text,
+      "TRANSP:TRANSPARENT",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "TRIGGER:PT0S",
+      "DESCRIPTION:" + text,
+      "END:VALARM",
+      "END:VEVENT",
+      "END:VCALENDAR",
+      ""
+    ].map(fold).join("\r\n");
+  }
+  function downloadCalendar(task) {
+    const content = calendarFile(task);
+    if (!content) return false;
+    const url = URL.createObjectURL(new Blob([content], { type: "text/calendar;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.download = "MioBot.ics";
+    a.href = url;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3e4);
+    return true;
+  }
+
+  // AIPM-Workbench/node_modules/diff/libesm/diff/base.js
   var Diff = class {
     diff(oldStr, newStr, options = {}) {
       let callback;
@@ -463,12 +588,62 @@ var caseTools = (() => {
       return components;
     }
   };
+
+  // AIPM-Workbench/node_modules/diff/libesm/diff/character.js
   var CharacterDiff = class extends Diff {
   };
   var characterDiff = new CharacterDiff();
   function diffChars(oldStr, newStr, options) {
     return characterDiff.diff(oldStr, newStr, options);
   }
+
+  // AIPM-Workbench/node_modules/diff/libesm/diff/array.js
+  var ArrayDiff = class extends Diff {
+    tokenize(value) {
+      return value.slice();
+    }
+    join(value) {
+      return value;
+    }
+    removeEmpty(value) {
+      return value;
+    }
+  };
+  var arrayDiff = new ArrayDiff();
+  function diffArrays(oldArr, newArr, options) {
+    return arrayDiff.diff(oldArr, newArr, options);
+  }
+
+  // AIPM-Workbench/app/review-signals.mjs
+  var quantities = /(?:[<>≤≥]=?\s*)?(?:\d+(?:[.:]\d+)*\s*(?:%|％|ms|秒钟?|分钟|小时|毫秒|个|天|周|月|年|条|次|人|份|项|页|元|分|字|行|步|台|万|亿|GB|MB|KB)?|[零一二两三四五六七八九十百千万]+(?:秒|分钟|小时|天|周|个月|个|条|次|人|份|项|页|元|字|行|步|台))/giu;
+  var conditions = /不得|禁止|不允许|不能|不应|无需|不超过|不少于|不低于|不高于|不包含|必须|至少|至多|最多|超过|仅限|允许|待确认|待补充|待定|TBD|TODO/giu;
+  function tokens(text, pattern) {
+    return (text.normalize("NFKC").match(pattern) || []).map((v) => v.replace(/\s/g, ""));
+  }
+  function display(words) {
+    return words.slice(0, 4).map((v) => v.length > 22 ? v.slice(0, 20) + "\u2026" : v).join("\u3001") + (words.length > 4 ? " \u7B49 " + words.length + " \u5904" : "");
+  }
+  function reviewSignals(before, after) {
+    if (!before?.trim() || before === after) return [];
+    if (before.length + after.length > 1e5) return ["\u957F\u6587\u6863\u672A\u81EA\u52A8\u6BD4\u5BF9\uFF0C\u8BF7\u6838\u5BF9\u6570\u5B57\u4E0E\u7EA6\u675F\u3002"];
+    const notes = [];
+    for (const [name, pattern] of [["\u6570\u91CF\u4E0E\u65F6\u95F4", quantities], ["\u7EA6\u675F\u4E0E\u5F85\u5B9A\u9879", conditions]]) {
+      const a = tokens(before, pattern), b = tokens(after, pattern);
+      const changes = diffArrays(a, b, { maxEditLength: 200, timeout: 50 });
+      if (!changes) {
+        notes.push(name + "\u6539\u52A8\u8F83\u591A\uFF0C\u8BF7\u67E5\u770B\u5168\u6587\u3002");
+        continue;
+      }
+      const removed = changes.filter((c) => c.removed).flatMap((c) => c.value);
+      const added = changes.filter((c) => c.added).flatMap((c) => c.value);
+      if (removed.length || added.length) {
+        notes.push(name + " \xB7 " + [removed.length ? "\u79FB\u9664 " + display(removed) : "", added.length ? "\u65B0\u589E " + display(added) : ""].filter(Boolean).join(" / "));
+      }
+    }
+    return notes;
+  }
+
+  // AIPM-Workbench/app/criteria-review.mjs
   function acceptCriteria(previous, policy, rule, input) {
     const criteria = input.trim();
     if (!criteria || criteria.length > 150 || !rule.trim() || !["flag", "hold"].includes(policy)) {
@@ -482,35 +657,59 @@ var caseTools = (() => {
     return Object.freeze({ revision, policy, rule, criteria, ruleChanged, delta: Object.freeze(delta) });
   }
 
-  // subtitleTrack.mjs
-  function timestamp(ms) {
+  // CinePilot/apps/web/src/pages/workspace/panels/director/subtitleTrack.ts
+  function timestamp(ms, separator) {
     const pad = (value, length = 2) => String(Math.floor(value)).padStart(length, "0");
-    return pad(ms / 36e5) + ":" + pad(ms / 6e4 % 60) + ":" + pad(ms / 1e3 % 60) + "." + pad(ms % 1e3, 3);
+    return pad(ms / 36e5) + ":" + pad(ms / 6e4 % 60) + ":" + pad(ms / 1e3 % 60) + separator + pad(ms % 1e3, 3);
   }
-  function subtitleTrack(entries) {
-    const cues = [];
-    for (const { start, version } of entries) {
-      const text = version.subtitle.trim().replace(/[\r\n\u0000]+/g, " ");
-      if (!text)
-        continue;
+  function subtitleReview(entries) {
+    const vtt = [];
+    const srt = [];
+    const issues = [];
+    let end = 0;
+    let peak = 0;
+    let peakShot = 0;
+    const segments = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("zh") : null;
+    for (const [index, { start, version }] of entries.entries()) {
+      const text = version.subtitle.replace(/[\r\n\u0000]+/g, " ").trim();
+      if (!text) continue;
       const from = Math.round((start + Math.max(0, version.subtitleStart ?? 0)) * 1e3);
       const to = Math.round((start + Math.min(version.duration, version.subtitleEnd ?? version.duration)) * 1e3);
-      if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || from < 0 || to <= from)
+      if (!Number.isFinite(version.duration) || !Number.isSafeInteger(from) || !Number.isSafeInteger(to) || from < 0 || to <= from || from < end) {
+        issues.push("\u7B2C " + (index + 1) + " \u955C" + (from < end && from >= 0 ? "\u4E0E\u524D\u955C\u91CD\u53E0" : "\u65F6\u95F4\u65E0\u6548"));
         continue;
+      }
+      const visible = text.replace(/\s/g, "");
+      const count = segments ? Array.from(segments.segment(visible)).length : Array.from(visible).length;
+      const speed = count * 1e3 / (to - from);
+      if (speed > peak) {
+        peak = speed;
+        peakShot = index + 1;
+      }
+      end = to;
       const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      cues.push(timestamp(from) + " --> " + timestamp(to) + "\n" + escaped);
+      vtt.push(timestamp(from, ".") + " --> " + timestamp(to, ".") + "\n" + escaped);
+      srt.push(srt.length + 1 + "\r\n" + timestamp(from, ",") + " --> " + timestamp(to, ",") + "\r\n" + escaped);
     }
-    return cues.length ? "WEBVTT\n\n" + cues.join("\n\n") + "\n\n" : "";
+    const ready = vtt.length > 0 && issues.length === 0;
+    return {
+      issues,
+      count: vtt.length,
+      peakShot,
+      peak: Number(peak.toFixed(1)),
+      vtt: ready ? "WEBVTT\n\n" + vtt.join("\n\n") + "\n\n" : "",
+      srt: ready ? srt.join("\r\n\r\n") + "\r\n\r\n" : ""
+    };
   }
-  function downloadSubtitles(track, name) {
-    if (!track)
-      return;
+  function downloadSubtitles(track, name, format = "vtt") {
+    if (!track) return;
     const link = document.createElement("a");
-    const url = URL.createObjectURL(new Blob([track], { type: "text/vtt;charset=utf-8" }));
+    const type = format === "vtt" ? "text/vtt" : "application/x-subrip";
+    const url = URL.createObjectURL(new Blob([track], { type: type + ";charset=utf-8" }));
     link.href = url;
-    link.download = name + ".vtt";
+    link.download = name + "." + format;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 3e4);
   }
-  return __toCommonJS(caseTools_exports);
+  return __toCommonJS(entry_exports);
 })();

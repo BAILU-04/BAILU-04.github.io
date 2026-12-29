@@ -41,13 +41,15 @@
 
 `cases/caseTools.js` 将四项练习用到的模块打包为本地脚本，无需向外部服务发送输入。
 
-- [CinePilot 字幕时间轴](https://github.com/BAILU-04/CinePilot/blob/main/apps/web/src/pages/workspace/panels/director/subtitleTrack.ts)按当前字幕和镜头时长导出 [WebVTT](https://www.w3.org/TR/webvtt1/)。
-- [MioBot 称呼筛选](https://github.com/BAILU-04/MioBot/blob/main/shared/preferred-name.mjs)优先使用当前助手的最新明确偏好。
-- [AIPM Workbench 验收对比](https://github.com/BAILU-04/AIPM-Workbench/blob/main/app/criteria-review.mjs)使用 [jsdiff](https://github.com/kpdecker/jsdiff) 9.0.0 显示文字变化，保留 [BSD 许可](cases/LICENSE.jsdiff)。
+- [CinePilot 字幕时间轴](https://github.com/BAILU-04/CinePilot/blob/main/apps/web/src/pages/workspace/panels/director/subtitleTrack.ts)按同一份时间轴计算读速并导出 SRT 和 [WebVTT](https://www.w3.org/TR/webvtt1/)。
+- [MioBot 称呼筛选](https://github.com/BAILU-04/MioBot/blob/main/shared/preferred-name.mjs)优先使用当前助手的最新明确偏好。[日历文件](https://github.com/BAILU-04/MioBot/blob/main/shared/calendar-file.mjs)按 UTC 时刻导出一次性提醒。
+- [AIPM Workbench 验收对比](https://github.com/BAILU-04/AIPM-Workbench/blob/main/app/criteria-review.mjs)使用 [jsdiff](https://github.com/kpdecker/jsdiff) 9.0.0 显示文字变化，并提取数字和约束差异，保留 [BSD 许可](cases/LICENSE.jsdiff)。
 - [Mosslume 营地练习](https://github.com/BAILU-04/Mosslume/tree/main/docs/camp)使用 [Robot](https://github.com/matthewp/robot) 1.4.0 处理任务状态，保留 [BSD 许可](cases/LICENSE.robot3)。制作数量来自原型实测，搬运现货是对照推演。
 
 ### Mosslume · 第一间木屋
 
 - [网页试玩](https://bailu-04.github.io/#case-mosslume)使用[项目原有素材](https://github.com/BAILU-04/Mosslume/tree/main/mosslume/runtime-art)。`island/sprites.png` 合并角色动作帧、场景和工具。脚本内置该图的 255 色索引 PNG，避免首屏额外等待网络请求，原图保留用于回退。`island/island.js` 根据用户点击或自动演示驱动同一段玩法。场景会在离开视口后暂停。
-- `island/loop.mp4` 和 GitHub 动图均来自网页试玩的同一轮演示。网页简化清理地基、预备材料、进屋和天色变化，加快了施工。它不调用在线模型，不读写原型的存档。
+- `island/loop.mp4` 和 GitHub 动图均录自网页试玩，动图另展示暂停和读档。网页简化清理地基、预备材料、进屋和天色变化，加快了施工。它不调用在线模型，不读写原型的存档。
 - `tours/house-site.webp` 与 `tours/house-home.webp` 来自 0.6.0 本地原型的[施工验证](https://github.com/BAILU-04/Mosslume/tree/main/docs/cottage)。`island/weapons.mp4` 是原型 0.5.2 的武器动作测试录像，从 `mosslume/validation/combat-style-bosses-r8/weapon-matrix.mp4` 中裁取角色所在区域，静音转码。
+
+- [网页存档](https://github.com/BAILU-04/Mosslume/blob/main/docs/cottage/checkpoint.mjs)通过 [idb-keyval](https://github.com/jakearchibald/idb-keyval) 6.3.0 读写 IndexedDB。依赖打包到本地，保留 [Apache 2.0 许可](cases/LICENSE.idb-keyval)。只记录清场、领料、施工步数和是否已进屋，自动演示不写入。
