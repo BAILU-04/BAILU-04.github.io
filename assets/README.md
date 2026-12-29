@@ -48,6 +48,6 @@
 
 ### Mosslume · 第一间木屋
 
-- [网页试玩](https://bailu-04.github.io/#case-mosslume)使用[项目原有素材](https://github.com/BAILU-04/Mosslume/tree/main/mosslume/runtime-art)。`island/sprites.png` 合并角色动作帧、场景和工具。`island/island.js` 根据用户点击或自动演示驱动同一段玩法。场景会在离开视口后暂停。
+- [网页试玩](https://bailu-04.github.io/#case-mosslume)使用[项目原有素材](https://github.com/BAILU-04/Mosslume/tree/main/mosslume/runtime-art)。`island/sprites.png` 合并角色动作帧、场景和工具。脚本内置该图的 255 色索引 PNG，避免首屏额外等待网络请求，原图保留用于回退。`island/island.js` 根据用户点击或自动演示驱动同一段玩法。场景会在离开视口后暂停。
 - `island/loop.mp4` 和 GitHub 动图均来自网页试玩的同一轮演示。网页简化清理地基、预备材料、进屋和天色变化，加快了施工。它不调用在线模型，不读写原型的存档。
 - `tours/house-site.webp` 与 `tours/house-home.webp` 来自 0.6.0 本地原型的[施工验证](https://github.com/BAILU-04/Mosslume/tree/main/docs/cottage)。`island/weapons.mp4` 是原型 0.5.2 的武器动作测试录像，从 `mosslume/validation/combat-style-bosses-r8/weapon-matrix.mp4` 中裁取角色所在区域，静音转码。

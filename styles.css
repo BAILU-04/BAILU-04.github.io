@@ -1146,3 +1146,6 @@ dialog[open] { animation: open .16s ease-out }
 }
 .island-movie { display:block; width:100%; height:100%; object-fit:contain; background:#122919 }
 #mosslume .island-loop { image-rendering:pixelated; position:absolute; inset:0; width:100%; height:100%; z-index:-2; object-fit:cover; object-position:50% 52%; pointer-events:none }
+
+.island-screen[aria-busy=true] canvas { opacity:0 }
+.island-screen[aria-busy=true]::after { content:'正在登岛…'; display:grid; place-items:center; color:#fff9eb; background:#28583e; position:absolute; inset:0; pointer-events:none }
